@@ -1,3 +1,4 @@
+import { mediaSection, uploadValues, chatMessages } from '../shared/features.mjs';
 const categories = {
   custom: 'Custom Flight Cases', instruments: 'Musical Instrument Cases',
   audio: 'DJ & Audio Equipment Cases', displays: 'LED & LCD Display Cases',
@@ -84,13 +85,13 @@ function csvCell(value) {
 function fieldValue(row, field) {
   return field === 'caseType' ? (Object.hasOwn(categories, row[field]) ? categories[row[field]] : '—') : row[field];
 }
-function adminPage(rows, csrf) {
+function adminPage(rows, csrf, studio) {
   const content = rows.map((row) => '<tr>' + fields.map((field) => `<td>${escape(fieldValue(row, field))}</td>`).join('') + '</tr>').join('');
-  return html('Quote requests', `<p>Showing the most recent ${rows.length} request(s). Export a CSV for more.</p>
+  return html('Raman admin dashboard', `<p>Showing the most recent ${rows.length} quotation request(s). Export a CSV for more. <a href="#media-studio">Manage photos & videos ↓</a></p>
 <div class="actions"><a class="button" href="/download-csv">Download CSV</a><a class="button outline" href="/">View website</a></div>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Quote request records"><table><thead><tr>${labels.map((label) => `<th scope="col">${label}</th>`).join('')}</tr></thead>
 <tbody>${content || '<tr><td colspan="6">No requests yet.</td></tr>'}</tbody></table></div>
-<form method="post" action="/admin/logout"><input type="hidden" name="csrf" value="${csrf}"><button class="button outline">Sign out</button></form>`);
+<div id="media-studio">${studio}</div><form method="post" action="/admin/logout"><input type="hidden" name="csrf" value="${csrf}"><button class="button outline">Sign out</button></form>`);
 }
 const login = html('Admin sign in', `<form method="post" action="/admin/login">
 <label>Password <input type="password" name="password" autocomplete="current-password" maxlength="512" required></label>
@@ -101,6 +102,34 @@ export async function handle(request, env) {
   const method = request.method;
   const db = env.QUOTES_DB;
   try {
+    if (path === '/api/chat') {
+      if (method !== 'POST') return json({message:'Use POST.'},405);
+      const values = await form(request);
+      let messages; try { messages = chatMessages(JSON.parse(values.get('messages'))); } catch (err) { throw error(400,'Invalid conversation.'); }
+      if (!env.AI || !db) return json({message:'AI abhi available nahi hai. Continue on WhatsApp se hamari team se baat karein.'},503);
+      await limit(db,request,'chat',20);
+      const day = new Date().toISOString().slice(0,10);
+      const usage = await db.prepare('INSERT INTO ai_daily (day,count) VALUES (?,1) ON CONFLICT(day) DO UPDATE SET count = count + 1 WHERE count < 40 RETURNING count').bind(day).first();
+      if (!usage) return json({message:'Aaj ki AI chat limit poori ho gayi hai. WhatsApp par team aapki help karegi.'},429);
+      const result = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {messages,max_tokens:240});
+      if (typeof result?.response !== 'string' || !result.response.trim()) throw error(503,'AI jawab nahi de saka. WhatsApp par team se baat karein.');
+      return json({message:result.response.slice(0,1200)});
+    }
+    if (method === 'GET' && path === '/api/media') {
+      if (!db || !env.MEDIA_BUCKET) return json({items:[]});
+      const {results} = await db.prepare('SELECT * FROM media WHERE published = 1 ORDER BY createdAt DESC LIMIT 200').all();
+      return json({items:results});
+    }
+    if (['GET','HEAD'].includes(method) && /^\/media\/[a-f0-9-]{36}$/.test(path)) {
+      if (!db || !env.MEDIA_BUCKET) throw error(404,'Media not found.');
+      const item = await db.prepare('SELECT * FROM media WHERE id = ? AND published = 1').bind(path.slice(7)).first();
+      if (!item) throw error(404,'Media not found.');
+      const obj = await env.MEDIA_BUCKET.get(item.id, {range:request.headers});
+      if (!obj) throw error(404,'Media not found.');
+      const headers = {'Content-Type':item.type,'Content-Length':String(obj.range?.length ?? obj.size),'Accept-Ranges':'bytes'};
+      if (obj.range) headers['Content-Range'] = `bytes ${obj.range.offset}-${obj.range.offset+obj.range.length-1}/${obj.size}`;
+      return response(method === 'HEAD' ? null : obj.body,obj.range ? 206 : 200,item.type,headers);
+    }
     if (path === '/submit') {
       if (method !== 'POST') return response(null, 405, undefined, { Allow: 'POST' });
       const values = await form(request);
@@ -138,9 +167,30 @@ export async function handle(request, env) {
       if (method === 'GET' && path === '/admin') {
         if (!session) return response(login);
         const { results } = await db.prepare('SELECT name, phone, email, caseType, message, submittedAt FROM quotes ORDER BY id DESC LIMIT 100').all();
-        return response(adminPage(results, session.csrf));
+        const media = await db.prepare('SELECT * FROM media ORDER BY createdAt DESC LIMIT 200').all();
+        return response(adminPage(results, session.csrf,mediaSection(media.results,session.csrf,Boolean(env.MEDIA_BUCKET))));
       }
       if (!session) throw error(401, 'Please sign in at /admin.');
+      if (method === 'POST' && path === '/admin/media/upload') {
+        if (!env.MEDIA_BUCKET) throw error(503,'Media storage is not configured.');
+        const origin = request.headers.get('origin');
+        const site = request.headers.get('sec-fetch-site');
+        if ((origin && origin !== new URL(request.url).origin) || (site && !['same-origin','none'].includes(site))) throw error(403,'Invalid request origin.');
+        const upload = await uploadValues(request,session.csrf);
+        const count = await db.prepare('SELECT count(*) AS total FROM media').first();
+        if (count.total >= 200) throw error(400,'Media library is full (200 files).');
+        await env.MEDIA_BUCKET.put(upload.item.id,upload.bytes,{httpMetadata:{contentType:upload.item.type}});
+        const i = upload.item;
+        try { await db.prepare('INSERT INTO media (id,title,type,size,published,createdAt) VALUES (?,?,?,?,?,?)').bind(i.id,i.title,i.type,i.size,i.published ? 1 : 0,i.createdAt).run(); }
+        catch (err) { await env.MEDIA_BUCKET.delete(i.id); throw err; }
+        return response(null,303,undefined,{Location:'/admin#media-studio'});
+      }
+      if (method === 'POST' && path === '/admin/media/publish') {
+        const values = await form(request);
+        if (!(await matches(values.get('csrf') || '',session.csrf))) throw error(403,'Invalid form token.');
+        await db.prepare('UPDATE media SET published = ? WHERE id = ?').bind(values.get('published') === '1' ? 1 : 0,values.get('id')).run();
+        return response(null,303,undefined,{Location:'/admin#media-studio'});
+      }
       if (method === 'GET' && (path === '/admin/data' || path === '/download-csv')) {
         const { results } = await db.prepare('SELECT name, phone, email, caseType, message, submittedAt FROM quotes ORDER BY id DESC LIMIT 1000').all();
         if (path === '/admin/data') return json({ submissions: results });
@@ -160,6 +210,7 @@ export async function handle(request, env) {
     const status = err.status || 500;
     if (status === 500) console.error('Pages request failed:', path === '/submit' ? 'quote' : 'admin', err.name);
     const message = status === 500 ? 'Something went wrong. Please try again or contact us on WhatsApp.' : err.message;
+    if (path.startsWith('/api/')) return json({message},status);
     if (path === '/submit') return quoteResult(request, status, message);
     return response(html(message, '<a href="/admin">Admin sign in</a> · <a href="/">Return to the website</a>'), status);
   }

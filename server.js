@@ -4,6 +4,11 @@ const http = require('node:http');
 const { readFile, writeFile, rename, mkdir } = require('node:fs/promises');
 const { resolve, dirname, join } = require('node:path');
 const { randomBytes, createHash, timingSafeEqual } = require('node:crypto');
+const { Readable } = require('node:stream');
+const features = import('./shared/features.mjs');
+// Local-only credentials stay in an ignored file, never in client assets or Git.
+try { if (!process.env.ADMIN_PASS) process.loadEnvFile(join(__dirname, '.env.local')); }
+catch (err) { if (err.code !== 'ENOENT') throw err; }
 
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || '127.0.0.1';
@@ -11,6 +16,21 @@ const production = process.env.NODE_ENV === 'production';
 const adminPassword = process.env.ADMIN_PASS || '';
 const adminEnabled = adminPassword.length >= 16;
 const dataFile = resolve(process.env.SUBMISSIONS_FILE || join(__dirname, '.data', 'contact-submissions.json'));
+const mediaDir = join(dirname(dataFile), 'media');
+async function mediaItems() {
+  try { return JSON.parse(await readFile(join(mediaDir, 'index.json'), 'utf8')); }
+  catch (err) { if (err.code === 'ENOENT') return []; throw err; }
+}
+let mediaPending = Promise.resolve();
+function updateMedia(update) {
+  const job = mediaPending.then(async () => {
+    await mkdir(mediaDir, { recursive:true });
+    const rows = await update(await mediaItems());
+    await writeFile(join(mediaDir, 'index.tmp'), JSON.stringify(rows));
+    await rename(join(mediaDir, 'index.tmp'), join(mediaDir, 'index.json'));
+  });
+  mediaPending = job.catch(() => {}); return job;
+}
 const sessionAge = 8 * 60 * 60 * 1000;
 const sessions = new Map();
 const limits = new Map();
@@ -29,6 +49,8 @@ const files = new Map([
   ['/index.html', ['index.html', 'text/html; charset=utf-8']],
   ['/contact', ['contact.html', 'text/html; charset=utf-8']],
   ['/contact.html', ['contact.html', 'text/html; charset=utf-8']],
+  ['/social-coming-soon', ['social-coming-soon.html', 'text/html; charset=utf-8']],
+  ['/social-coming-soon.html', ['social-coming-soon.html', 'text/html; charset=utf-8']],
   ['/styles.css', ['styles.css', 'text/css; charset=utf-8']],
   ['/script.js', ['script.js', 'text/javascript; charset=utf-8']],
   ['/assets/favicon.svg', ['assets/favicon.svg', 'image/svg+xml']],
@@ -148,12 +170,12 @@ function csvCell(value) {
   const safe = /^[\t\r\n]|^\s*[=+@\-＝＋＠－]/u.test(text) ? "'" + text : text;
   return '"' + safe.replace(/"/g, '""') + '"';
 }
-function adminPage(rows, auth) {
+function adminPage(rows, auth, studio) {
   const cells = rows.slice().reverse().map((row) => '<tr>' + fields.map((field) => `<td>${esc(fieldValue(row, field))}</td>`).join('') + '</tr>').join('');
-  return html('Quote requests', `<p>${rows.length} saved request(s)</p>
+  return html('Raman admin dashboard', `<p>${rows.length} saved quotation request(s) · <a href="#media-studio">Manage photos & videos ↓</a></p>
 <div class="actions"><a class="button" href="/download-csv">Download CSV</a><a class="button outline" href="/">View website</a></div>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Quote request records"><table><thead><tr>${labels.map((label) => `<th scope="col">${label}</th>`).join('')}</tr></thead><tbody>${cells || '<tr><td colspan="6">No requests yet.</td></tr>'}</tbody></table></div>
-<form method="post" action="/admin/logout"><input type="hidden" name="csrf" value="${auth.csrf}"><button class="button outline">Sign out</button></form>
+<div id="media-studio">${studio}</div><form method="post" action="/admin/logout"><input type="hidden" name="csrf" value="${auth.csrf}"><button class="button outline">Sign out</button></form>
 ${rows.length ? `<details><summary>Delete all quote requests</summary><form method="post" action="/admin/delete-all">
 <input type="hidden" name="csrf" value="${auth.csrf}"><label>Type DELETE ALL to confirm
 <input name="confirmation" required autocomplete="off" maxlength="10"></label>
@@ -174,6 +196,28 @@ async function route(req, res) {
   const path = new URL(req.url, 'http://local').pathname;
   const get = req.method === 'GET' || req.method === 'HEAD';
   const ip = req.socket.remoteAddress;
+  if (path === '/api/chat') {
+    if (req.method !== 'POST') return json(res, 405, { message:'Use POST.' });
+    checkSource(req);
+    throttle('chat:' + ip, 20, 15 * 60_000);
+    const values = await formData(req);
+    let messages; try { messages = JSON.parse(values.get('messages')); } catch { throw error(400, 'Invalid conversation.'); }
+    (await features).chatMessages(messages);
+    return json(res, 503, {message:'AI local preview mein connected nahi hai. Cloudflare production par AI binding enable karein, ya Continue on WhatsApp se team se baat karein.'});
+  }
+  if (get && path === '/api/media') return json(res, 200, {items:(await mediaItems()).filter(item => item.published)});
+  if (get && /^\/media\/[a-f0-9-]{36}$/.test(path)) {
+    const item = (await mediaItems()).find(item => item.id === path.slice(7) && item.published);
+    if (!item) throw error(404, 'Media not found.');
+    const bytes = await readFile(join(mediaDir, item.id));
+    const range = req.headers.range?.match(/^bytes=(\d+)-(\d*)$/);
+    if (range) {
+      const start = Number(range[1]), end = range[2] ? Math.min(Number(range[2]), bytes.length - 1) : bytes.length - 1;
+      if (start > end || start >= bytes.length) return send(res,416,'',item.type,{'Content-Range':`bytes */${bytes.length}`});
+      return send(res,206,bytes.subarray(start,end+1),item.type,{'Content-Range':`bytes ${start}-${end}/${bytes.length}`,'Accept-Ranges':'bytes'});
+    }
+    return send(res,200,bytes,item.type,{'Accept-Ranges':'bytes'});
+  }
   if (get && files.has(path)) {
     const [file, type] = files.get(path);
     return send(res, 200, await readFile(join(__dirname, 'public', file)), type, {
@@ -201,7 +245,7 @@ async function route(req, res) {
   if (path === '/admin' || path.startsWith('/admin/') || path === '/download-csv') {
     if (!adminEnabled) throw error(404, 'Page not found.');
     const auth = session(req);
-    if (get && path === '/admin') return send(res, 200, auth ? adminPage(await readRows(), auth) : loginPage);
+    if (get && path === '/admin') return send(res, 200, auth ? adminPage(await readRows(), auth, (await features).mediaSection(await mediaItems(), auth.csrf)) : loginPage);
     if (req.method === 'POST' && path === '/admin/login') {
       checkSource(req);
       throttle('admin:all', 30, 15 * 60_000);
@@ -214,6 +258,22 @@ async function route(req, res) {
       return redirect(res, '/admin', { 'Set-Cookie': cookie(id, sessionAge / 1000) });
     }
     if (!auth) throw error(401, 'Please sign in at /admin.');
+    if (req.method === 'POST' && path === '/admin/media/upload') {
+      checkSource(req);
+      const upload = await (await features).uploadValues(new Request('http://' + req.headers.host + path, {method:'POST', headers:req.headers, body:Readable.toWeb(req), duplex:'half'}), auth.csrf);
+      await updateMedia(async rows => {
+        if (rows.length >= 200) throw error(400,'Media library is full (200 files).');
+        await writeFile(join(mediaDir, upload.item.id), Buffer.from(upload.bytes), {flag:'wx'});
+        return [upload.item, ...rows];
+      });
+      return redirect(res, '/admin#media-studio');
+    }
+    if (req.method === 'POST' && path === '/admin/media/publish') {
+      checkSource(req); const values = await formData(req);
+      if (!matches(values.get('csrf') || '',auth.csrf)) throw error(403,'Invalid form token.');
+      await updateMedia(rows => { const item = rows.find(item => item.id === values.get('id')); if (!item) throw error(404,'Media not found.'); item.published = values.get('published') === '1'; return rows; });
+      return redirect(res, '/admin#media-studio');
+    }
     if (get && path === '/admin/data') return json(res, 200, { submissions: await readRows() });
     if (get && path === '/download-csv') {
       const lines = (await readRows()).map((row) => fields.map((field) => csvCell(fieldValue(row, field))).join(','));
@@ -242,6 +302,7 @@ const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000 
     const status = err.status || 500;
     if (status === 500) console.error('Request failed:', err.code || err.name);
     const message = status === 500 ? 'Something went wrong. Please try again later.' : err.message;
+    if (req.url?.startsWith('/api/')) return json(res,status,{message});
     if (req.url?.split('?')[0] === '/submit') return quoteResult(req, res, status, message);
     return send(res, status, html(message, '<a href="/">Return to the website</a>'));
   });
