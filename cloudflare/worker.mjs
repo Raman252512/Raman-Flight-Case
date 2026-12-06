@@ -111,7 +111,12 @@ export async function handle(request, env) {
       const day = new Date().toISOString().slice(0,10);
       const usage = await db.prepare('INSERT INTO ai_daily (day,count) VALUES (?,1) ON CONFLICT(day) DO UPDATE SET count = count + 1 WHERE count < 40 RETURNING count').bind(day).first();
       if (!usage) return json({message:'Aaj ki AI chat limit poori ho gayi hai. WhatsApp par team aapki help karegi.'},429);
-      const result = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {messages,max_tokens:240});
+      let result;
+      try {
+        result = await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', {messages,max_tokens:240});
+      } catch {
+        return json({message:'AI abhi jawab nahi de saka. Thodi der baad try karein, ya Continue on WhatsApp se team se baat karein.'},503);
+      }
       if (typeof result?.response !== 'string' || !result.response.trim()) throw error(503,'AI jawab nahi de saka. WhatsApp par team se baat karein.');
       return json({message:result.response.slice(0,1200)});
     }
