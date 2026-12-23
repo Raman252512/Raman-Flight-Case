@@ -305,3 +305,15 @@ td:nth-child(5) { white-space:pre-wrap; min-width:14rem }
   }
 }
 @keyframes rise { from { opacity:.25; transform:translateY(26px) } to { opacity:1; transform:none } }
+/* Guides. */
+.guide { padding:clamp(2.2rem,5vw,4.5rem) 0 clamp(3rem,7vw,6rem) }
+.guide-body>* { max-width:44rem }
+.guide .crumbs { color:#5a5c59 }
+.guide h1 { font-size:clamp(2.2rem,5vw,3.8rem); max-width:18ch }
+.guide-intro { font-size:1.15rem; margin:1.3rem 0 .5rem }
+.guide h2 { font-size:clamp(1.45rem,2.4vw,1.9rem); margin:2.4rem 0 .7rem }
+.guide h3 { font-size:1.1rem; line-height:1.35; letter-spacing:-.01em; margin:1.3rem 0 .3rem }
+.guide p+p { margin-top:.8rem }
+.guide .guide-next { display:flex; flex-wrap:wrap; align-items:center; gap:1.2rem; margin-top:2.6rem }
+.guide-more a,.faq-more a { text-decoration:underline; text-underline-offset:.25rem }
+.faq-more a { display:block; width:fit-content; margin:.45rem 0; color:var(--muted) }

@@ -149,6 +149,69 @@ ${header}<main id="main">
 ${footer}</html>
 `);
 }
+export const guides = [
+  { slug: 'flight-case-price-guide', name: 'Flight case price guide', title: 'Flight Case Price in India: What Decides the Cost',
+    desc: 'What decides a flight case price in India: size, panels, foam, hardware, wheels and quantity. See what to send for an accurate quote and how to save money.',
+    h1: 'What decides the price of a flight case?',
+    intro: 'Two cases that look alike can have very different prices. These are the things that change the cost, and the details that help you get an accurate quote the first time.',
+    parts: [
+      ['Size', ['Size has the biggest effect. A larger case needs more panel, edging and foam, and often more handles and stronger hardware.', 'Measure the equipment, not the old case. Extra empty space costs money and lets the equipment move.']],
+      ['Interior', ['An open interior is the simplest. Dividers take more work. Foam cut to the shape of one item takes the most, because every opening has to be measured.']],
+      ['Hardware and wheels', ['Latches, handles, corners and wheels are chosen for the loaded weight. Heavy equipment needs stronger parts, and wheels with brakes cost more than a case without wheels.']],
+      ['Quantity', ['Several identical cases can share the same measurements and cutting plan. If you will need more later, mention it at the start.']],
+      ['Delivery', ['A finished case is mostly air, so transport depends on its size as well as its weight. Include your delivery city when you ask for a price.']],
+      ['How to keep the cost sensible', ['Carry items that travel together in one case, if the weight stays practical.', 'Choose dividers instead of fully cut foam when the equipment is not fragile.', 'Pay for wheels only where the weight needs them.', 'When you compare quotes, check that size, panel, foam, hardware and delivery are the same in each.']]
+    ],
+    faq: [['Can you give a price without measurements?', 'Only a rough idea. An accurate price needs the length, width, height, weight, interior and quantity.'], ['Is a ready-made case cheaper than a custom case?', 'It can be, if your equipment fits it properly. A custom case makes sense when the fit is poor or the equipment is fragile or expensive.']] },
+  { slug: 'how-to-measure-for-a-flight-case', name: 'How to measure for a case', title: 'How to Measure Equipment for a Flight Case (5 Steps)',
+    desc: 'Measure your equipment for a flight case in five steps: length, width, height, parts that stick out, weight, accessories and photos to send for a quote.',
+    h1: 'How to measure your equipment for a flight case',
+    intro: 'A good fit starts with good measurements. You need a tape measure, a weighing scale and a phone camera. Write every size in centimetres.',
+    parts: [
+      ['1. Measure the widest points', ['Put the equipment on a flat floor. Measure length, width and height at the widest points, not only the main body.']],
+      ['2. Include everything that sticks out', ['Add knobs, feet, handles, antennas and connectors. If a cable stays plugged in, measure with the plug in place.', 'Note which parts are delicate, so no padding presses on them.']],
+      ['3. Weigh it', ['Weigh the equipment with its accessories. The total decides the handles and wheels. If the scale is too small, look for the weight in the product manual.']],
+      ['4. List the accessories', ['Adapters, cables, stands and remotes need space too. Put them beside the equipment and take one photo of everything.']],
+      ['5. Take clear photos', ['Take photos from the front, side, back and top, with the tape measure visible. Send the brand and model name as well.']],
+      ['Before you send it', ['Measure twice. Then check your car door, lift or staircase, because the finished case will be bigger than the equipment.']]
+    ],
+    faq: [['Should I add extra space for foam?', 'No. Send the exact size of the equipment. The padding space is added when the case is planned.'], ['I only know the model number. Is that enough?', 'It helps, but please measure as well. Models can have different versions, stands or fittings.']] }
+];
+for (const p of guides) {
+  const path = '/' + p.slug;
+  await writeFile(new URL(p.slug + '.html', pub), `<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(p.title)}</title>
+<meta name="description" content="${esc(p.desc)}">
+<meta name="theme-color" content="#151617">
+${social(p.title, p.desc, path, 'road-case.jpg').replace('content="website"', 'content="article"')}
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+<script src="/script.js" defer></script>
+${ld({ '@context': 'https://schema.org', '@graph': [
+  { '@type': 'Article', headline: p.title, description: p.desc, image: SITE + '/assets/road-case.jpg', datePublished: '2026-12-23', mainEntityOfPage: SITE + path, author: { '@type': 'Organization', name: 'Raman Flight Case', url: SITE + '/' }, publisher: { '@id': SITE + '/#business' } },
+  { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: p.name, item: SITE + path }] }
+] })}
+</head>
+<body id="top">
+${header}<main id="main" class="light guide">
+  <article class="wrap guide-body">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">${esc(p.name)}</span></nav>
+    <h1>${esc(p.h1)}</h1>
+    <p class="guide-intro">${esc(p.intro)}</p>
+    ${p.parts.map(([t, x]) => `<h2>${esc(t)}</h2>\n    ${x.map((y) => `<p>${esc(y)}</p>`).join('\n    ')}`).join('\n    ')}
+    <h2>Questions</h2>
+    ${p.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n    ')}
+    <p class="guide-next"><a class="button button-dark" href="/design-your-case">Design your case in 3D <span aria-hidden="true">↗</span></a> <a class="text-link" href="/contact#quote">Request a quote</a></p>
+    <p class="guide-more">Read next: ${guides.filter((o) => o !== p).map((o) => `<a href="/${o.slug}">${esc(o.name)}</a>`).join(', ')}, <a href="/custom-flight-cases">Custom flight cases</a></p>
+  </article>
+</main>
+${footer}</html>
+`);
+}
 const radios = (name, items) => items.map(([v, l], i) => `<label class="pick${name === 'color' ? ' swatch swatch-' + l.toLowerCase() : ''}"><input type="radio" name="${name}" value="${v}" data-label="${l}"${i ? '' : ' checked'}><span>${l}</span></label>`).join('');
 const dt = 'Design Your Flight Case in 3D | Raman Flight Case', dd = 'Enter your equipment size, choose the colour, interior and wheels, see your flight case in 3D and send the design on WhatsApp for a price.';
 await writeFile(new URL('design-your-case.html', pub), `<!doctype html>
@@ -196,7 +259,7 @@ ${footer}</html>
 `);
 await writeFile(new URL('sitemap.xml', pub), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${['/', '/design-your-case', ...pages.map((p) => '/' + p.slug), '/contact'].map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join('\n')}
+${['/', '/design-your-case', ...pages.map((p) => '/' + p.slug), ...guides.map((p) => '/' + p.slug), '/contact'].map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join('\n')}
 </urlset>
 `);
 await writeFile(new URL('robots.txt', pub), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
