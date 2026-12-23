@@ -329,6 +329,9 @@ td:nth-child(5) { white-space:pre-wrap; min-width:14rem }
 .login-lead { color:#535553; margin:.7rem 0 1.5rem }
 .login-error { padding:.75rem .9rem; margin-bottom:1.1rem; border-radius:.3rem; background:#f9e5de; color:#761d0e; font-weight:650; font-size:.92rem; animation:login-nudge .35s ease-out }
 @keyframes login-nudge { 25% { transform:translateX(-6px) } 60% { transform:translateX(5px) } }
+input.login-id { min-height:3.35rem; margin:.3rem 0 1rem }
+.length-hint { margin:-.35rem 0 1rem; font-size:.92rem; color:#535553; text-align:left }
+.length-hint.good { color:#1f6135; font-weight:700 }
 .password-row { position:relative; margin:.3rem 0 1rem }
 .password-row input { min-height:3.35rem; margin:0; padding-right:4.75rem }
 .password-row button { position:absolute; right:.3rem; top:.3rem; bottom:.3rem; min-width:4rem; border:0; border-radius:.2rem; background:transparent; color:#6b4300; font-size:.88rem; font-weight:750 }

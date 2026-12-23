@@ -10,6 +10,16 @@ show.addEventListener('click', () => {
   show.setAttribute('aria-pressed', String(visible));
   input.focus();
 });
+const hint = document.querySelector('#length-hint');
+if (hint) {
+  const update = () => {
+    const count = input.value.trim().length;
+    hint.textContent = !count ? 'Kam se kam 12 characters, shabd aur number dono.' : count < 12 ? `${count} ho gaye, ${12 - count} aur chahiye` : `${count} characters, lambai sahi hai ✓`;
+    hint.classList.toggle('good', count >= 12);
+  };
+  input.addEventListener('input', update);
+  update();
+}
 // The case stays locked and turns slowly, then opens when the form is sent.
 const stage = document.querySelector('.login-stage');
 const model = createCase(stage.querySelector('canvas'), { open: 0, yaw: -.65, pitch: .3 });

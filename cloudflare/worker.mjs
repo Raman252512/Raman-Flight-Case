@@ -1,4 +1,4 @@
-import { mediaSection, uploadValues, chatMessages, loginView, inboxView } from '../shared/features.mjs';
+import { mediaSection, uploadValues, chatMessages, loginView, setupView, accountProblem, inboxView } from '../shared/features.mjs';
 const categories = {
   custom: 'Custom Flight Cases', instruments: 'Musical Instrument Cases',
   audio: 'DJ & Audio Equipment Cases', displays: 'LED & LCD Display Cases',
@@ -27,6 +27,13 @@ async function matches(a, b) {
   for (let i = 0; i < x.length; i++) diff |= x.charCodeAt(i) ^ y.charCodeAt(i);
   return diff === 0;
 }
+const rounds = 20000;
+async function passwordHash(password, salt, iterations = rounds) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations }, key, 256));
+}
+const adminId = (values) => (values.get('username') || '').trim().toLowerCase();
+const adminPassword = (values) => (values.get('password') || '').trim();
 function response(body, status = 200, type = 'text/html; charset=utf-8', extra = {}) {
   return new Response(body, { status, headers: { ...securityHeaders, 'Content-Type': type, 'Cache-Control': 'no-store', ...extra } });
 }
@@ -148,24 +155,53 @@ export async function handle(request, env) {
       return quoteResult(request, 201, success);
     }
     if (path === '/admin' || path.startsWith('/admin/') || path === '/download-csv') {
-      if (!db || (env.ADMIN_PASS?.length ?? 0) < 16) throw error(404, 'Page not found.');
+      if (!db) throw error(404, 'Page not found.');
       const id = request.headers.get('cookie')?.match(/(?:^|;\s*)__Host-raman_admin=([a-f0-9]{64})(?:;|$)/)?.[1];
       const session = id ? await db.prepare('SELECT csrf FROM admin_sessions WHERE id = ? AND expires > ?')
         .bind(await hash(id), Date.now()).first() : null;
-      if (method === 'POST' && path === '/admin/login') {
-        const values = await form(request);
-        await limit(db, request, 'login', 6);
-        if (!(await matches(values.get('password') || '', env.ADMIN_PASS))) return response(loginView('That password is not correct. Check it and try again.'), 401);
+      const startSession = async (...before) => {
         const fresh = token();
         const now = Date.now();
-        await db.batch([
+        await db.batch([...before,
           db.prepare('DELETE FROM admin_sessions WHERE expires <= ? OR id = ?').bind(now, id ? await hash(id) : ''),
           db.prepare('INSERT INTO admin_sessions (id, csrf, expires) VALUES (?, ?, ?)').bind(await hash(fresh), token(), now + 28800000)
         ]);
         return redirect(cookie(fresh, 28800));
+      };
+      if (path === '/admin/setup' && ['GET', 'POST'].includes(method)) {
+        await limit(db, request, 'setup', 40);
+        const values = method === 'POST' ? await form(request) : new URL(request.url).searchParams;
+        const key = values.get('key') || '';
+        const keyHash = await hash(key);
+        const valid = /^[a-f0-9]{64}$/.test(key) && await db.prepare('SELECT 1 AS ok FROM admin_setup WHERE key = ? AND expires > ?').bind(keyHash, Date.now()).first();
+        if (!valid) throw error(404, 'Ye link purana ho gaya hai ya use ho chuka hai.');
+        if (method === 'GET') return response(setupView(key));
+        const username = adminId(values), password = adminPassword(values);
+        const problem = accountProblem(username, password);
+        if (problem) return response(setupView(key, problem, username), 400);
+        const salt = token();
+        const saved = await passwordHash(password, salt);
+        // Deleting the key first means that a link can only be used once.
+        const used = await db.prepare('DELETE FROM admin_setup WHERE key = ? AND expires > ? RETURNING key').bind(keyHash, Date.now()).first();
+        if (!used) throw error(404, 'Ye link purana ho gaya hai ya use ho chuka hai.');
+        return startSession(
+          db.prepare(`INSERT INTO admin_account (id, username, salt, hash, iterations) VALUES (1, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET username = excluded.username, salt = excluded.salt, hash = excluded.hash, iterations = excluded.iterations`).bind(username, salt, saved, rounds),
+          db.prepare('DELETE FROM admin_sessions')
+        );
+      }
+      if (method === 'POST' && path === '/admin/login') {
+        const values = await form(request);
+        await limit(db, request, 'login', 6);
+        const account = await db.prepare('SELECT username, salt, hash, iterations FROM admin_account WHERE id = 1').first();
+        const username = adminId(values);
+        const given = await passwordHash(adminPassword(values), account?.salt || 'none', account?.iterations || rounds);
+        const correct = [await matches(username, account?.username || ''), await matches(given, account?.hash || '')];
+        if (!account || correct.includes(false)) return response(loginView('That ID or password is not correct. Check both and try again.', { withId: true, username }), 401);
+        return startSession();
       }
       if (method === 'GET' && path === '/admin') {
-        if (!session) return response(loginView());
+        if (!session) return response(loginView('', { withId: true }));
         const { results } = await db.prepare('SELECT name, phone, email, caseType, message, submittedAt FROM quotes ORDER BY id DESC LIMIT 100').all();
         const media = await db.prepare('SELECT * FROM media ORDER BY createdAt DESC LIMIT 200').all();
         return response(adminPage(results, session.csrf,mediaSection(media.results,session.csrf,Boolean(env.MEDIA_BUCKET))));

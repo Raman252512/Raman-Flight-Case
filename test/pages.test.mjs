@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFile } from 'node:fs/promises';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, createHash } from 'node:crypto';
 import { handle } from '../cloudflare/worker.mjs';
 
 test('Pages Worker validates and saves quotes to SQLite and protects the inbox', async () => {
@@ -10,7 +10,6 @@ test('Pages Worker validates and saves quotes to SQLite and protects the inbox',
   try {
     sql.exec(await readFile(new URL('../cloudflare/schema.sql', import.meta.url), 'utf8'));
     const env = {
-      ADMIN_PASS: randomBytes(24).toString('hex'),
       QUOTES_DB: {
         prepare(query) {
           const prepared = sql.prepare(query);
@@ -42,8 +41,24 @@ test('Pages Worker validates and saves quotes to SQLite and protects the inbox',
     assert.equal(sql.prepare('SELECT count(*) AS n FROM quotes').get().n, 1);
     assert.equal((await request('/admin/data')).status, 401);
     assert.equal((await request('/download-csv')).status, 401);
-    assert.equal((await post('/admin/login', { password: 'admin123' })).status, 401);
-    const login = await post('/admin/login', { password: env.ADMIN_PASS });
+    assert.equal((await post('/admin/login', { username: '', password: '' })).status, 401);
+    const key = randomBytes(32).toString('hex'), old = randomBytes(32).toString('hex');
+    const addKey = (value, expires) => sql.prepare('INSERT INTO admin_setup VALUES (?, ?)').run(createHash('sha256').update(value).digest('hex'), expires);
+    addKey(key, Date.now() + 60000); addKey(old, Date.now() - 1);
+    const username = 'owner', password = 'k7-' + randomBytes(12).toString('hex') + '-z9';
+    assert.equal((await request('/admin/setup')).status, 404);
+    assert.equal((await request('/admin/setup?key=' + old)).status, 404);
+    assert.match(await (await request('/admin/setup?key=' + key)).text(), /new-password/);
+    for (const bad of ['short1', '1234567890123456', 'onlyletterslong', 'ownerownerowner12']) assert.equal((await post('/admin/setup', { key, username, password: bad })).status, 400);
+    assert.equal((await post('/admin/setup', { key, username, password }, { Origin: 'https://other.example' })).status, 403);
+    const made = await post('/admin/setup', { key, username: ' Owner ', password });
+    assert.equal(made.status, 303);
+    assert.equal((await request('/admin/data', { headers: { Cookie: made.headers.get('set-cookie').split(';')[0] } })).status, 200);
+    assert.equal((await post('/admin/setup', { key, username: 'other', password })).status, 404);
+    assert.ok(!JSON.stringify(sql.prepare('SELECT * FROM admin_account').all()).includes(password));
+    assert.equal((await post('/admin/login', { username, password: 'admin123' })).status, 401);
+    assert.equal((await post('/admin/login', { username: 'other', password })).status, 401);
+    const login = await post('/admin/login', { username, password });
     assert.equal(login.status, 303);
     const setCookie = login.headers.get('set-cookie');
     assert.match(setCookie, /HttpOnly; Secure; SameSite=Strict/);

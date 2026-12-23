@@ -24,7 +24,7 @@ The existing Pages project is named `raman-flight-case`. Its production branch i
 
 The Worker receives quotes at `/submit` and saves them through the private `QUOTES_DB` D1 binding in `wrangler.jsonc`. Apply the idempotent `cloudflare/schema.sql` to the existing database before deploying this version; it adds media metadata and AI usage tables without deleting quotes. Do not import customer records into a preview database or commit them to Git. Disable preview branch deployments unless you configure a separate preview database.
 
-View quote records in the Cloudflare D1 dashboard. To also enable the site's `/admin` and CSV export, add a unique password of at least 16 characters as an encrypted production secret named `ADMIN_PASS` in the Pages settings and redeploy. The Pages inbox displays the latest 100 requests; CSV export includes the latest 1,000. The hosted inbox does not include bulk deletion; manage retention through the private D1 console.
+View quote records in the Cloudflare D1 dashboard. The site's `/admin` uses an ID and password that the owner chooses on a one-time page, `/admin/setup?key=...`. To create or reset the login, generate 32 random bytes as hex, add the SHA-256 (hex) of that text and an expiry in milliseconds to the `admin_setup` table, and open the link with the original key. Only a salted PBKDF2 hash of the password is stored, in `admin_account`. The hosted site no longer reads `ADMIN_PASS`. The Pages inbox displays the latest 100 requests; CSV export includes the latest 1,000. The hosted inbox does not include bulk deletion; manage retention through the private D1 console.
 
 ## Self-hosted Node server
 
