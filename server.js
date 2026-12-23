@@ -64,6 +64,7 @@ const files = new Map([
   ['/designer.js', ['designer.js', 'text/javascript; charset=utf-8']],
   ['/flight-case-price-guide', ['flight-case-price-guide.html', 'text/html; charset=utf-8']],
   ['/how-to-measure-for-a-flight-case', ['how-to-measure-for-a-flight-case.html', 'text/html; charset=utf-8']],
+  ['/admin.js', ['admin.js', 'text/javascript; charset=utf-8']],
   ['/robots.txt', ['robots.txt', 'text/plain; charset=utf-8']],
   ['/sitemap.xml', ['sitemap.xml', 'application/xml; charset=utf-8']],
   ['/styles.css', ['styles.css', 'text/css; charset=utf-8']],
@@ -185,20 +186,16 @@ function csvCell(value) {
   const safe = /^[\t\r\n]|^\s*[=+@\-＝＋＠－]/u.test(text) ? "'" + text : text;
   return '"' + safe.replace(/"/g, '""') + '"';
 }
-function adminPage(rows, auth, studio) {
-  const cells = rows.slice().reverse().map((row) => '<tr>' + fields.map((field) => `<td>${esc(fieldValue(row, field))}</td>`).join('') + '</tr>').join('');
-  return html('Raman admin dashboard', `<p>${rows.length} saved quotation request(s) · <a href="#media-studio">Manage photos & videos ↓</a></p>
-<div class="actions"><a class="button" href="/download-csv">Download CSV</a><a class="button outline" href="/">View website</a></div>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Quote request records"><table><thead><tr>${labels.map((label) => `<th scope="col">${label}</th>`).join('')}</tr></thead><tbody>${cells || '<tr><td colspan="6">No requests yet.</td></tr>'}</tbody></table></div>
-<div id="media-studio">${studio}</div><form method="post" action="/admin/logout"><input type="hidden" name="csrf" value="${auth.csrf}"><button class="button outline">Sign out</button></form>
+function adminPage(rows, auth, studio, inbox) {
+  return html('Quote requests', `<p>${rows.length} saved quotation request(s), newest first.</p>
+<div class="actions"><a class="button" href="/download-csv">Download list</a><a class="button outline" href="#media-studio">Photos & videos</a><a class="button outline" href="/">View website</a><form method="post" action="/admin/logout"><input type="hidden" name="csrf" value="${auth.csrf}"><button class="button outline">Sign out</button></form></div>
+${inbox}
+<div id="media-studio">${studio}</div>
 ${rows.length ? `<details><summary>Delete all quote requests</summary><form method="post" action="/admin/delete-all">
 <input type="hidden" name="csrf" value="${auth.csrf}"><label>Type DELETE ALL to confirm
 <input name="confirmation" required autocomplete="off" maxlength="10"></label>
 <p><button class="button outline">Permanently delete all requests</button></p></form></details>` : ''}`);
 }
-const loginPage = html('Admin sign in', `<form method="post" action="/admin/login">
-<label>Password <input type="password" name="password" autocomplete="current-password" maxlength="512" required></label>
-<p><button class="button">Sign in</button></p></form><a href="/">Return to the website</a>`);
 
 const success = 'We received your quote request. Raman Flight Case will use the contact details you provided to follow up.';
 function quoteResult(req, res, status, message) {
@@ -260,13 +257,18 @@ async function route(req, res) {
   if (path === '/admin' || path.startsWith('/admin/') || path === '/download-csv') {
     if (!adminEnabled) throw error(404, 'Page not found.');
     const auth = session(req);
-    if (get && path === '/admin') return send(res, 200, auth ? adminPage(await readRows(), auth, (await features).mediaSection(await mediaItems(), auth.csrf)) : loginPage);
+    if (get && path === '/admin') {
+      const view = await features;
+      if (!auth) return send(res, 200, view.loginView());
+      const rows = await readRows();
+      return send(res, 200, adminPage(rows, auth, view.mediaSection(await mediaItems(), auth.csrf), view.inboxView(rows.slice().reverse(), categories)));
+    }
     if (req.method === 'POST' && path === '/admin/login') {
       checkSource(req);
       throttle('admin:all', 30, 15 * 60_000);
       throttle('admin:' + ip, 8, 15 * 60_000);
       const password = (await formData(req)).get('password') || '';
-      if (!matches(password, adminPassword)) throw error(401, 'Invalid password.');
+      if (!matches(password, adminPassword)) return send(res, 401, (await features).loginView('That password is not correct. Check it and try again.'));
       if (auth) sessions.delete(auth.id);
       const id = token();
       sessions.set(id, { csrf: token(), expires: Date.now() + sessionAge });

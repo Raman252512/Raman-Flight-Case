@@ -1,4 +1,4 @@
-import { mediaSection, uploadValues, chatMessages } from '../shared/features.mjs';
+import { mediaSection, uploadValues, chatMessages, loginView, inboxView } from '../shared/features.mjs';
 const categories = {
   custom: 'Custom Flight Cases', instruments: 'Musical Instrument Cases',
   audio: 'DJ & Audio Equipment Cases', displays: 'LED & LCD Display Cases',
@@ -86,16 +86,11 @@ function fieldValue(row, field) {
   return field === 'caseType' ? (Object.hasOwn(categories, row[field]) ? categories[row[field]] : '—') : row[field];
 }
 function adminPage(rows, csrf, studio) {
-  const content = rows.map((row) => '<tr>' + fields.map((field) => `<td>${escape(fieldValue(row, field))}</td>`).join('') + '</tr>').join('');
-  return html('Raman admin dashboard', `<p>Showing the most recent ${rows.length} quotation request(s). Export a CSV for more. <a href="#media-studio">Manage photos & videos ↓</a></p>
-<div class="actions"><a class="button" href="/download-csv">Download CSV</a><a class="button outline" href="/">View website</a></div>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Quote request records"><table><thead><tr>${labels.map((label) => `<th scope="col">${label}</th>`).join('')}</tr></thead>
-<tbody>${content || '<tr><td colspan="6">No requests yet.</td></tr>'}</tbody></table></div>
-<div id="media-studio">${studio}</div><form method="post" action="/admin/logout"><input type="hidden" name="csrf" value="${csrf}"><button class="button outline">Sign out</button></form>`);
+  return html('Quote requests', `<p>${rows.length} most recent request(s), newest first.</p>
+<div class="actions"><a class="button" href="/download-csv">Download list</a><a class="button outline" href="#media-studio">Photos & videos</a><a class="button outline" href="/">View website</a><form method="post" action="/admin/logout"><input type="hidden" name="csrf" value="${csrf}"><button class="button outline">Sign out</button></form></div>
+${inboxView(rows, categories)}
+<div id="media-studio">${studio}</div>`);
 }
-const login = html('Admin sign in', `<form method="post" action="/admin/login">
-<label>Password <input type="password" name="password" autocomplete="current-password" maxlength="512" required></label>
-<p><button class="button">Sign in</button></p></form><a href="/">Return to the website</a>`);
 
 export async function handle(request, env) {
   const path = new URL(request.url).pathname.replace(/\/$/, '') || '/';
@@ -160,7 +155,7 @@ export async function handle(request, env) {
       if (method === 'POST' && path === '/admin/login') {
         const values = await form(request);
         await limit(db, request, 'login', 6);
-        if (!(await matches(values.get('password') || '', env.ADMIN_PASS))) throw error(401, 'Invalid password.');
+        if (!(await matches(values.get('password') || '', env.ADMIN_PASS))) return response(loginView('That password is not correct. Check it and try again.'), 401);
         const fresh = token();
         const now = Date.now();
         await db.batch([
@@ -170,7 +165,7 @@ export async function handle(request, env) {
         return redirect(cookie(fresh, 28800));
       }
       if (method === 'GET' && path === '/admin') {
-        if (!session) return response(login);
+        if (!session) return response(loginView());
         const { results } = await db.prepare('SELECT name, phone, email, caseType, message, submittedAt FROM quotes ORDER BY id DESC LIMIT 100').all();
         const media = await db.prepare('SELECT * FROM media ORDER BY createdAt DESC LIMIT 200').all();
         return response(adminPage(results, session.csrf,mediaSection(media.results,session.csrf,Boolean(env.MEDIA_BUCKET))));
