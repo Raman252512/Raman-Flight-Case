@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Your Flight Case in 3D | Raman Flight Case</title>
+<meta name="description" content="Enter your equipment size, choose the colour, interior and wheels, see your flight case in 3D and send the design on WhatsApp for a price.">
+<meta name="theme-color" content="#151617">
+<link rel="canonical" href="https://ramanflightcase.in/design-your-case">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Raman Flight Case">
+<meta property="og:locale" content="en_IN">
+<meta property="og:title" content="Design Your Flight Case in 3D | Raman Flight Case">
+<meta property="og:description" content="Enter your equipment size, choose the colour, interior and wheels, see your flight case in 3D and send the design on WhatsApp for a price.">
+<meta property="og:url" content="https://ramanflightcase.in/design-your-case">
+<meta property="og:image" content="https://ramanflightcase.in/assets/road-case.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+<script src="/script.js" defer></script>
+<script src="/designer.js" type="module"></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="/" aria-label="Raman Flight Case home"><img src="/assets/raman-logo.jpg" width="440" height="216" alt="Raman Flight Case"></a>
+    <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" hidden>Menu <span aria-hidden="true">☰</span></button>
+    <nav id="site-nav" aria-label="Main navigation">
+      <a href="/design-your-case">Design a case</a><a href="/#products">Products</a><a href="/#portfolio">Gallery</a><a href="/#about">About</a><a href="/contact">Contact</a>
+      <a class="button button-small" href="/contact#quote">Request a quote <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="designer-page">
+  <div class="wrap">
+    <div class="designer-head"><h1>Design your flight case</h1><p>Enter your equipment size and see the case change. Then send it to us on WhatsApp for a price.</p></div>
+    <div class="designer-grid">
+      <div class="designer-view">
+        <div class="designer-stage" data-stage><canvas role="img" aria-label="3D preview of your flight case. Drag to turn it."></canvas><p class="stage-fallback">The 3D preview is not available on this device. You can still fill in the details and send them.</p></div>
+        <div class="stage-controls"><button type="button" id="turn-left" aria-label="Turn left">←</button><button type="button" id="toggle-lid">Open the case</button><button type="button" id="turn-right" aria-label="Turn right">→</button></div>
+        <p class="stage-note">This is an illustration. Final size, colour and hardware are confirmed with you before the build.</p>
+      </div>
+      <form id="designer" class="designer-form">
+        <label>What will it carry?<input name="equipment" maxlength="80" placeholder="Example: Pioneer DJ controller"></label>
+        <fieldset><legend>Equipment size in cm</legend>
+          <div class="size-row"><label>Length<input name="len" type="number" inputmode="numeric" min="10" max="250" value="62"></label><label>Width<input name="width" type="number" inputmode="numeric" min="10" max="150" value="37"></label><label>Height<input name="height" type="number" inputmode="numeric" min="5" max="150" value="32"></label></div>
+          <div class="presets"><span>Example shapes:</span><button type="button" data-size="75,40,12">Controller</button><button type="button" data-size="125,40,15">Keyboard</button><button type="button" data-size="125,20,75">TV</button><button type="button" data-size="50,45,45">Amplifier</button></div>
+        </fieldset>
+        <fieldset><legend>Colour idea</legend><div class="picks"><label class="pick swatch swatch-black"><input type="radio" name="color" value="#26282b" data-label="Black" checked><span>Black</span></label><label class="pick swatch swatch-blue"><input type="radio" name="color" value="#1f4f96" data-label="Blue"><span>Blue</span></label><label class="pick swatch swatch-red"><input type="radio" name="color" value="#a3262a" data-label="Red"><span>Red</span></label><label class="pick swatch swatch-grey"><input type="radio" name="color" value="#8a9095" data-label="Grey"><span>Grey</span></label></div></fieldset>
+        <fieldset><legend>Interior</legend><div class="picks"><label class="pick"><input type="radio" name="interior" value="dividers" data-label="Dividers" checked><span>Dividers</span></label><label class="pick"><input type="radio" name="interior" value="fitted" data-label="Fitted foam"><span>Fitted foam</span></label><label class="pick"><input type="radio" name="interior" value="open" data-label="Open space"><span>Open space</span></label></div></fieldset>
+        <fieldset><legend>Wheels</legend><div class="picks"><label class="pick"><input type="radio" name="wheels" value="yes" data-label="With wheels" checked><span>With wheels</span></label><label class="pick"><input type="radio" name="wheels" value="no" data-label="No wheels"><span>No wheels</span></label></div></fieldset>
+        <div class="size-row"><label>Weight (kg)<input name="weight" type="number" inputmode="decimal" min="0" max="500" placeholder="Optional"></label><label>Quantity<input name="quantity" type="number" inputmode="numeric" min="1" max="500" value="1"></label><label>City<input name="city" maxlength="60" placeholder="Optional"></label></div>
+        <p id="design-summary" class="design-summary" aria-live="polite"></p>
+        <a id="send-design" class="button" href="https://wa.me/918087909448" target="_blank" rel="noopener">Send design on WhatsApp <span aria-hidden="true">↗</span></a>
+        <a class="form-alt" href="/contact#quote">Use the quote form instead</a>
+      </form>
+    </div>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div><a class="brand" href="/" aria-label="Raman Flight Case home"><img src="/assets/raman-logo.jpg" width="440" height="216" alt="Raman Flight Case"></a><p>Custom flight cases for equipment on the move.<br>Phoolpada Road, Virar East,<br>Palghar, Maharashtra 401305</p></div>
+    <div><h2>Flight cases</h2><a href="/custom-flight-cases">Custom Flight Cases</a><a href="/musical-instrument-flight-cases">Musical Instrument Cases</a><a href="/dj-audio-flight-cases">DJ &amp; Audio Equipment Cases</a><a href="/led-lcd-tv-flight-cases">LED &amp; LCD Display Cases</a><a href="/industrial-equipment-flight-cases">Industrial Equipment Cases</a><a href="/tool-cases">Tool Cases</a><a href="/trolley-flight-cases">Trolley Cases</a></div>
+    <div><h2>Explore</h2><a href="/design-your-case">Design your case</a><a href="/#products">Case range</a><a href="/#portfolio">Gallery</a><a href="/#about">About us</a></div>
+    <div><h2>Get in touch</h2><a href="/contact#quote">Request a quote</a><a href="tel:+918087909448">+91 80879 09448</a><a href="https://wa.me/918087909448">WhatsApp</a></div>
+  </div>
+  <div class="wrap footer-base"><small>© 2026 Raman Flight Case</small><a href="#top">Back to top ↑</a></div>
+</footer>
+<a class="whatsapp" href="https://wa.me/918087909448?text=Hello%2C%20I%27d%20like%20to%20ask%20about%20a%20flight%20case." aria-label="Chat with Raman Flight Case on WhatsApp"><img src="/assets/whatsapp.png" alt="" width="32" height="32"></a>
+</body>
+</html>

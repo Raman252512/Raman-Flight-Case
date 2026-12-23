@@ -1,0 +1,204 @@
+// Writes the product pages, sitemap.xml and robots.txt into public/.
+// Run `node scripts/seo-pages.mjs` after changing the content below.
+import { readFile, writeFile } from 'node:fs/promises';
+const pub = new URL('../public/', import.meta.url);
+export const SITE = 'https://ramanflightcase.in';
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+export const pages = [
+  { slug: 'custom-flight-cases', key: 'custom', name: 'Custom Flight Cases', image: 'road-case.jpg', alt: 'Open custom flight case with aluminum edging, metal corners and a divided interior',
+    title: 'Custom Flight Cases in Mumbai & Virar | Raman Flight Case',
+    desc: 'Custom flight cases built to your equipment’s size, with fitted padding, dividers, handles and wheels. Made in Virar for Mumbai and beyond. Get a quote.',
+    h1: 'Custom flight cases, made to your size',
+    intro: 'When a ready-made box is too big, too small or the wrong shape, the equipment moves around inside it. A custom flight case starts from your equipment’s measurements, so the padding holds it where it should be.',
+    uses: ['Equipment with an unusual shape or parts that stick out', 'Several items that always travel together', 'Fragile or high-value equipment that is moved often', 'Replacing a worn-out case for the same equipment'],
+    plan: [['Size and shape', 'The inside is planned around the largest points of the equipment, including knobs, handles and connectors.'], ['Padding and dividers', 'Foam and dividers are positioned to support the strong parts of the equipment and keep separate items apart.'], ['Handles and wheels', 'The loaded weight decides how many handles the case needs and whether wheels make sense.'], ['How it opens', 'A lift-off lid, hinged lid or front opening is chosen by how you load and use the equipment.']],
+    faq: [['How do I measure my equipment for a custom flight case?', 'Measure the length, width and height at the widest points, including knobs, handles and connectors. Send those with the model name, weight and a few photos.'], ['Can one flight case hold more than one item?', 'Yes. Share the full list of items that travel together, and the interior can be planned with separate compartments.'], ['What does a custom flight case cost?', 'The price depends on size, interior layout, hardware and quantity. Send your measurements and we will prepare a quote before any work begins.']] },
+  { slug: 'musical-instrument-flight-cases', key: 'instruments', name: 'Musical Instrument Cases', image: 'foam-case.jpg', alt: 'Black equipment case with egg-crate foam lid and divided compartments',
+    title: 'Musical Instrument Flight Cases, Mumbai | Raman Flight Case',
+    desc: 'Flight cases for guitars, keyboards, drums and touring instruments, with interiors fitted to your instrument. Made in Virar, near Mumbai. Request a quote.',
+    h1: 'Flight cases for musical instruments',
+    intro: 'Instruments are knocked, stacked and tilted between home, studio, van and stage. A fitted case supports the body and protects delicate parts such as necks, keys and pegs.',
+    uses: ['Guitars and bass guitars', 'Keyboards, synthesizers and MIDI controllers', 'Drums, cymbals and hardware', 'Instruments with their pedals, stands and cables'],
+    plan: [['Support in the right place', 'Weight should rest on the strong parts of the instrument, not on keys, strings or controls.'], ['Room for accessories', 'Pedals, adapters and cables can have their own compartment, so they do not press on the instrument.'], ['One person or two', 'Tell us who carries the case. That changes the handle positions and whether wheels help.'], ['Travel by van or air', 'Tell us if you fly with the instrument, so size and weight can be discussed before the build.']],
+    faq: [['What details do you need for a keyboard or guitar case?', 'The brand and model, measurements at the widest points, weight, photos and a list of accessories that should fit in the same case.'], ['Can you make a case for an Indian classical instrument?', 'Send photos and measurements. Unusual shapes are what a custom interior is for, and we will confirm the layout with you before building.'], ['Will an airline accept my flight case?', 'Every airline sets its own size and weight limits. Check your airline’s limits first and share them with us before the size is finalised.']] },
+  { slug: 'dj-audio-flight-cases', key: 'audio', name: 'DJ & Audio Equipment Cases', image: 'foam-case.jpg', alt: 'Black equipment case with egg-crate foam lid and divided compartments',
+    title: 'DJ, Mixer & Amp Flight Cases, Mumbai | Raman Flight Case',
+    desc: 'Flight cases for DJ controllers, mixers, amplifiers, microphones and rack gear, planned around your setup and cables. Made in Virar, near Mumbai.',
+    h1: 'DJ, mixer and audio flight cases',
+    intro: 'DJ and sound equipment is loaded in and out for every event. A well-planned case protects faders and knobs, keeps cables together and makes setting up quicker.',
+    uses: ['DJ controllers and players', 'Mixing consoles', 'Amplifiers and rack equipment', 'Microphones, stands and cables'],
+    plan: [['Clearance for controls', 'Faders and knobs need space above them, so the lid never presses on them.'], ['Cable access', 'Decide if the equipment is used inside the case. If so, openings for cables can be planned.'], ['Rack or fitted interior', 'Rack-mounted equipment needs rails, while tabletop equipment needs a fitted base.'], ['Loading and stacking', 'Sound cases are heavy. Handles, wheels and case height are planned around your vehicle and crew.']],
+    faq: [['Can I use my DJ controller while it is in the case?', 'Tell us if you want this. The lid, cable openings and laptop space can then be planned around it.'], ['Can you make a rack case for amplifiers?', 'Send the number of rack units, the depth of your deepest unit including its connectors, and the total weight.'], ['Can the mixer and its cables go in one case?', 'Yes, if you share the size of both. A separate compartment keeps the cables away from the controls.']] },
+  { slug: 'led-lcd-tv-flight-cases', key: 'displays', name: 'LED & LCD Display Cases', image: 'road-case.jpg', alt: 'Aluminum-edged flight case with padded interior and metal corners',
+    title: 'LED, LCD & TV Flight Cases in Mumbai | Raman Flight Case',
+    desc: 'Padded flight cases for TVs, monitors, LED panels and plasma displays, single or multiple. Made in Virar for events and rentals across Mumbai.',
+    h1: 'LED, LCD and TV flight cases',
+    intro: 'Screens break when something presses on the panel or when they lie flat under weight. A display case holds the screen by its frame, upright, with padding on every side.',
+    uses: ['Televisions for events and exhibitions', 'Monitors for studios and shoots', 'LED wall panels and modules', 'Rental stock that goes out every week'],
+    plan: [['Upright storage', 'The screen travels standing up, supported at its frame, with nothing touching the display surface.'], ['One screen or several', 'More than one screen can share a case with padded dividers between them.'], ['Stands and brackets', 'Tell us if stands, wall mounts and remotes travel with the screen.'], ['Wheels for heavy screens', 'Large screens are awkward to carry, so wheels and side handles are worth discussing.']],
+    faq: [['What size do you need for a TV flight case?', 'Send the exact model number and the outer width, height and thickness. The diagonal inch size alone is not enough.'], ['Can two or more TVs fit in one flight case?', 'Yes. Share the size, weight and quantity. We will also discuss whether one large case will still be practical to move.'], ['Can you make cases for LED wall panels?', 'Send the panel size, thickness, weight and how many you want in each case.']] },
+  { slug: 'industrial-equipment-flight-cases', key: 'industrial', name: 'Industrial Equipment Cases', image: 'road-case.jpg', alt: 'Heavy-duty equipment case with aluminum edges and reinforced corners',
+    title: 'Industrial Equipment Cases, Mumbai | Raman Flight Case',
+    desc: 'Protective cases for testing instruments, machine parts, field and demo equipment, planned around your sizes and weight. Made in Virar, near Mumbai.',
+    h1: 'Cases for industrial equipment',
+    intro: 'Testing instruments, demo units and machine parts often travel between factory, site and customer. A dedicated case keeps every part in its place and makes it easy to see if something is missing.',
+    uses: ['Testing and measuring instruments', 'Sales demo and exhibition units', 'Machine parts and components', 'Service kits for field engineers'],
+    plan: [['A place for each part', 'Separate compartments stop parts hitting each other and make checking quicker.'], ['Weight and lifting', 'Share the full loaded weight, so handles and wheels are chosen for it.'], ['Repeat orders', 'If you need several matching cases, tell us the quantity at the start.'], ['Site conditions', 'Tell us about dust, rain and rough handling, so the build can be discussed honestly.']],
+    faq: [['Can you make several identical cases?', 'Yes. Share the quantity and delivery location with your measurements for a combined quote.'], ['Can you work from a drawing?', 'Yes. Send a dimensioned drawing with weight and photos. Physical measurements are useful as a cross-check.'], ['Do you share the design before building?', 'The layout, price and delivery details are confirmed with you before manufacturing begins.']] },
+  { slug: 'tool-cases', key: 'tools', name: 'Tool Cases', image: 'foam-case.jpg', alt: 'Black equipment case with egg-crate foam lid and divided compartments',
+    title: 'Custom Tool Cases in Mumbai & Virar | Raman Flight Case',
+    desc: 'Custom tool cases with fitted compartments for tools, spares and accessories. Made in Virar for technicians and crews in Mumbai. Request a quote.',
+    h1: 'Custom tool cases',
+    intro: 'Loose tools damage each other and go missing. A tool case with a fixed place for each item keeps the kit complete and ready for the next job.',
+    uses: ['Technicians and service teams', 'Event, light and sound crews', 'Camera and production crews', 'Workshops that send tools to site'],
+    plan: [['Layout by use', 'The tools you need first should be the easiest to reach.'], ['Compartments or foam', 'Compartments suit mixed tools. Fitted foam suits precision tools.'], ['Weight', 'Metal tools add up quickly. Two smaller cases can be easier to carry than one large one.'], ['Room to grow', 'Leave space if you plan to add tools later.']],
+    faq: [['How do I share my tool list?', 'Lay the tools out on the floor, take a photo from above with a measuring tape in view, and send it on WhatsApp with the list.'], ['Can the tool case have wheels?', 'Yes. Tell us the approximate loaded weight and where the case will be used.'], ['Can power tools and hand tools share a case?', 'Yes, with separate compartments, if the loaded weight stays practical.']] },
+  { slug: 'trolley-flight-cases', key: 'trolleys', name: 'Trolley Cases', image: 'road-case.jpg', alt: 'Flight case with aluminum edging that can be planned with wheels and handles',
+    title: 'Trolley Flight Cases with Wheels | Raman Flight Case, Mumbai',
+    desc: 'Flight cases with wheels for heavy equipment that moves between venues, vehicles and sites. Made in Virar, near Mumbai. Send your size for a quote.',
+    h1: 'Trolley flight cases with wheels',
+    intro: 'If a case takes two people to lift, wheels save time at every venue. A trolley case is planned around the loaded weight and the surfaces it rolls on.',
+    uses: ['Heavy equipment moved by one or two people', 'Touring, exhibitions and events', 'Rental equipment', 'Cables, stands and bulk accessories'],
+    plan: [['Loaded weight', 'Wheels and handles are chosen for the full weight, not the empty case.'], ['Floor and access', 'Smooth halls, rough ground, lifts and stairs all need different choices.'], ['Vehicle size', 'Check the door and floor of your vehicle, so cases fit side by side.'], ['Brakes', 'Ask for brakes if the case will stand on a slope or be used as a work surface.']],
+    faq: [['Should I choose two wheels or four?', 'Two wheels suit lighter cases that are tilted and pulled. Four wheels suit heavy cases that are pushed upright.'], ['Can wheels be removed for transport?', 'Mention this in your request, so the options and cost can be discussed before the build.'], ['Will the case fit through my door or lift?', 'Measure the narrowest door or lift on your route and send it with your equipment size.']] }
+];
+
+export const homeFaq = [
+  ['Where is Raman Flight Case located?', 'We are based in Virar East, Palghar district, Maharashtra, close to Mumbai. Call or WhatsApp +91 80879 09448 before visiting.'],
+  ['What is a flight case?', 'A flight case is a strong protective box for moving equipment. It usually has rigid panels, metal edges and corners, latches, and a padded interior that stops the equipment moving.'],
+  ['How much does a flight case cost?', 'It depends on the size, interior layout, hardware, wheels and quantity. Send your equipment’s measurements and we will share the price before manufacturing begins.'],
+  ['What should I send to get a quote?', 'Send the equipment name or model, length, width, height, weight, quantity, a few photos and your delivery city.'],
+  ['Which equipment do you make cases for?', 'Musical instruments, DJ and audio equipment, LED and LCD displays, industrial equipment and tools, plus custom and trolley cases for other equipment.']
+];
+
+const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
+export const business = {
+  '@context': 'https://schema.org', '@type': 'LocalBusiness', '@id': SITE + '/#business', name: 'Raman Flight Case', url: SITE + '/',
+  telephone: '+918087909448', image: SITE + '/assets/road-case.jpg', logo: SITE + '/assets/raman-logo.jpg',
+  description: 'Manufacturer of custom flight cases for instruments, DJ and audio gear, displays, tools and industrial equipment.',
+  address: { '@type': 'PostalAddress', streetAddress: 'Phoolpada Road, Virar East', addressLocality: 'Virar', addressRegion: 'Maharashtra', postalCode: '401305', addressCountry: 'IN' },
+  areaServed: ['Mumbai', 'Virar', 'Vasai', 'Thane', 'Palghar']
+};
+export const social = (title, desc, path, image) => `<link rel="canonical" href="${SITE}${path}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Raman Flight Case">
+<meta property="og:locale" content="en_IN">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${SITE}${path}">
+<meta property="og:image" content="${SITE}/assets/${image}">
+<meta name="twitter:card" content="summary_large_image">`;
+export const faqHtml = (items) => items.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n        ');
+
+const contact = await readFile(new URL('contact.html', pub), 'utf8');
+const header = contact.slice(contact.indexOf('<a class="skip"'), contact.indexOf('<main'));
+const footer = contact.slice(contact.indexOf('<footer'), contact.indexOf('</html>'));
+
+for (const p of pages) {
+  const path = '/' + p.slug;
+  await writeFile(new URL(p.slug + '.html', pub), `<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(p.title)}</title>
+<meta name="description" content="${esc(p.desc)}">
+<meta name="theme-color" content="#151617">
+${social(p.title, p.desc, path, p.image)}
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+<script src="/script.js" defer></script>
+${ld({ '@context': 'https://schema.org', '@graph': [
+  { '@type': 'Service', name: p.name, serviceType: p.name, description: p.desc, url: SITE + path, provider: { '@id': SITE + '/#business' }, areaServed: business.areaServed },
+  { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: p.name, item: SITE + path }] }
+] })}
+</head>
+<body id="top">
+${header}<main id="main">
+  <section class="hero page-hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">${esc(p.name)}</span></nav>
+        <h1>${esc(p.h1)}</h1>
+        <p class="hero-lead">${esc(p.intro)}</p>
+        <div class="actions"><a class="button" href="/contact?case=${p.key}#quote">Request a quote <span aria-hidden="true">↗</span></a><a class="button outline" href="https://wa.me/918087909448">WhatsApp us <span aria-hidden="true">↗</span></a></div>
+      </div>
+      <figure class="hero-figure"><img src="/assets/${p.image}" width="1024" height="1024" fetchpriority="high" alt="${esc(p.alt)}"></figure>
+    </div>
+  </section>
+  <section class="section light">
+    <div class="wrap about-grid">
+      <div><h2>What it’s for</h2><ul class="use-list">${p.uses.map((u) => `<li>${esc(u)}</li>`).join('')}</ul></div>
+      <div><h2>How we plan it</h2><dl class="plan-list">${p.plan.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl></div>
+    </div>
+  </section>
+  <section class="section faq-section">
+    <div class="wrap faq-grid">
+      <h2>Common questions</h2>
+      <div class="faq">
+        ${faqHtml(p.faq)}
+      </div>
+    </div>
+  </section>
+  <section class="section light more-cases">
+    <div class="wrap"><h2>Other cases we make</h2><ul class="case-links">${pages.filter((o) => o !== p).map((o) => `<li><a href="/${o.slug}">${esc(o.name)}</a></li>`).join('')}</ul></div>
+  </section>
+  <section class="final-cta"><div class="wrap cta-row"><div><h2>Send us your size.</h2></div><a class="button button-dark" href="/contact?case=${p.key}#quote">Request a quote <span aria-hidden="true">↗</span></a></div></section>
+</main>
+${footer}</html>
+`);
+}
+const radios = (name, items) => items.map(([v, l], i) => `<label class="pick${name === 'color' ? ' swatch swatch-' + l.toLowerCase() : ''}"><input type="radio" name="${name}" value="${v}" data-label="${l}"${i ? '' : ' checked'}><span>${l}</span></label>`).join('');
+const dt = 'Design Your Flight Case in 3D | Raman Flight Case', dd = 'Enter your equipment size, choose the colour, interior and wheels, see your flight case in 3D and send the design on WhatsApp for a price.';
+await writeFile(new URL('design-your-case.html', pub), `<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${dt}</title>
+<meta name="description" content="${dd}">
+<meta name="theme-color" content="#151617">
+${social(dt, dd, '/design-your-case', 'road-case.jpg')}
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+<script src="/script.js" defer></script>
+<script src="/designer.js" type="module"></script>
+</head>
+<body id="top">
+${header}<main id="main" class="designer-page">
+  <div class="wrap">
+    <div class="designer-head"><h1>Design your flight case</h1><p>Enter your equipment size and see the case change. Then send it to us on WhatsApp for a price.</p></div>
+    <div class="designer-grid">
+      <div class="designer-view">
+        <div class="designer-stage" data-stage><canvas role="img" aria-label="3D preview of your flight case. Drag to turn it."></canvas><p class="stage-fallback">The 3D preview is not available on this device. You can still fill in the details and send them.</p></div>
+        <div class="stage-controls"><button type="button" id="turn-left" aria-label="Turn left">←</button><button type="button" id="toggle-lid">Open the case</button><button type="button" id="turn-right" aria-label="Turn right">→</button></div>
+        <p class="stage-note">This is an illustration. Final size, colour and hardware are confirmed with you before the build.</p>
+      </div>
+      <form id="designer" class="designer-form">
+        <label>What will it carry?<input name="equipment" maxlength="80" placeholder="Example: Pioneer DJ controller"></label>
+        <fieldset><legend>Equipment size in cm</legend>
+          <div class="size-row"><label>Length<input name="len" type="number" inputmode="numeric" min="10" max="250" value="62"></label><label>Width<input name="width" type="number" inputmode="numeric" min="10" max="150" value="37"></label><label>Height<input name="height" type="number" inputmode="numeric" min="5" max="150" value="32"></label></div>
+          <div class="presets"><span>Example shapes:</span><button type="button" data-size="75,40,12">Controller</button><button type="button" data-size="125,40,15">Keyboard</button><button type="button" data-size="125,20,75">TV</button><button type="button" data-size="50,45,45">Amplifier</button></div>
+        </fieldset>
+        <fieldset><legend>Colour idea</legend><div class="picks">${radios('color', [['#26282b', 'Black'], ['#1f4f96', 'Blue'], ['#a3262a', 'Red'], ['#8a9095', 'Grey']])}</div></fieldset>
+        <fieldset><legend>Interior</legend><div class="picks">${radios('interior', [['dividers', 'Dividers'], ['fitted', 'Fitted foam'], ['open', 'Open space']])}</div></fieldset>
+        <fieldset><legend>Wheels</legend><div class="picks">${radios('wheels', [['yes', 'With wheels'], ['no', 'No wheels']])}</div></fieldset>
+        <div class="size-row"><label>Weight (kg)<input name="weight" type="number" inputmode="decimal" min="0" max="500" placeholder="Optional"></label><label>Quantity<input name="quantity" type="number" inputmode="numeric" min="1" max="500" value="1"></label><label>City<input name="city" maxlength="60" placeholder="Optional"></label></div>
+        <p id="design-summary" class="design-summary" aria-live="polite"></p>
+        <a id="send-design" class="button" href="https://wa.me/918087909448" target="_blank" rel="noopener">Send design on WhatsApp <span aria-hidden="true">↗</span></a>
+        <a class="form-alt" href="/contact#quote">Use the quote form instead</a>
+      </form>
+    </div>
+  </div>
+</main>
+${footer}</html>
+`);
+await writeFile(new URL('sitemap.xml', pub), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${['/', '/design-your-case', ...pages.map((p) => '/' + p.slug), '/contact'].map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join('\n')}
+</urlset>
+`);
+await writeFile(new URL('robots.txt', pub), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+export { ld };
+console.log(pages.length + ' product pages written');
