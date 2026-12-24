@@ -85,6 +85,7 @@ const files = new Map([
   ['/script.js', ['script.js', 'text/javascript; charset=utf-8']],
   ['/assets/favicon.svg', ['assets/favicon.svg', 'image/svg+xml']],
   ['/assets/flight-case-making.jpg', ['assets/flight-case-making.jpg', 'image/jpeg']],
+  ['/assets/flight-case-packing.jpg', ['assets/flight-case-packing.jpg', 'image/jpeg']],
   ['/assets/road-case.jpg', ['assets/road-case.jpg', 'image/jpeg']],
   ['/assets/foam-case.jpg', ['assets/foam-case.jpg', 'image/jpeg']],
   ['/assets/raman-logo.jpg', ['assets/raman-logo.jpg', 'image/jpeg']],
