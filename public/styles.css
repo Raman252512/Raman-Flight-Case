@@ -369,3 +369,6 @@ input.login-id { min-height:3.35rem; margin:.3rem 0 1rem }
 .quote-form .form-whatsapp:not([hidden]) { display:flex; justify-content:center; width:100%; margin-top:.75rem; background:#1c6b3f; border-color:#1c6b3f; color:#fff }
 .made-by { margin:1.5rem 0 0 }
 .made-by a, .faq details p a { text-decoration:underline; text-underline-offset:.25rem }
+.making { margin-bottom:clamp(2rem,5vw,4rem) }
+.making img { display:block; width:100%; height:auto; border-radius:.5rem }
+.making figcaption { margin-top:.7rem; color:#535553; font-size:.9rem }
