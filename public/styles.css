@@ -362,3 +362,6 @@ input.login-id { min-height:3.35rem; margin:.3rem 0 1rem }
 .lead-actions .button { min-height:2.75rem; padding:.4rem .95rem }
 .admin .lead-actions a { text-decoration:none }
 .inbox-empty { color:var(--muted) }
+
+.also-title { margin:2.5rem 0 1rem }
+:lang(hi) :is(h1,h2,h3) { letter-spacing:0; line-height:1.3 }
