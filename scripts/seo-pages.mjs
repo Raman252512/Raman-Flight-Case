@@ -155,7 +155,7 @@ ${header}<main id="main">
     </div>
   </section>
   <section class="section light more-cases">
-    <div class="wrap"><h2>Other cases we make</h2><ul class="case-links">${pages.filter((o) => o !== p).map((o) => `<li><a href="/${o.slug}">${esc(o.name)}</a></li>`).join('')}</ul></div>
+    <div class="wrap"><h2>Other cases we make</h2><ul class="case-links">${pages.filter((o) => o !== p).map((o) => `<li><a href="/${o.slug}">${esc(o.name)}</a></li>`).join('')}</ul><p class="made-by">Made by <a href="/">Raman Flight Case, flight case manufacturer in Mumbai and Virar</a>.</p></div>
   </section>
   <section class="final-cta"><div class="wrap cta-row"><div><h2>Send us your size.</h2></div><a class="button button-dark" href="/contact?case=${p.key}#quote">Request a quote <span aria-hidden="true">↗</span></a></div></section>
 </main>
@@ -224,7 +224,7 @@ ${header}<main id="main" class="light guide">
     <h2>${p.lang ? 'सवाल और जवाब' : 'Questions'}</h2>
     ${p.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n    ')}
     <p class="guide-next"><a class="button button-dark" href="/design-your-case">Design your case in 3D <span aria-hidden="true">↗</span></a> <a class="text-link" href="/contact#quote">Request a quote</a></p>
-    <p class="guide-more">Read next: ${guides.filter((o) => o !== p).map((o) => `<a href="/${o.slug}"${o.lang ? ` lang="${o.lang}"` : ''}>${esc(o.name)}</a>`).join(', ')}, <a href="/custom-flight-cases">Custom flight cases</a></p>
+    <p class="guide-more">Read next: ${guides.filter((o) => o !== p).map((o) => `<a href="/${o.slug}"${o.lang ? ` lang="${o.lang}"` : ''}>${esc(o.name)}</a>`).join(', ')}, <a href="/custom-flight-cases">Custom flight cases</a>, <a href="/">Flight case manufacturer in Mumbai and Virar</a></p>
   </article>
 </main>
 ${footer}</html>
