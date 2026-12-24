@@ -38,8 +38,19 @@ if (form) {
   if ([...form.elements.caseType.options].some(({ value }) => value === category)) {
     form.elements.caseType.value = category;
   }
+  // After the request is saved, offer the same details as a ready WhatsApp message. The customer presses send.
+  const next = document.createElement('a');
+  next.className = 'button form-whatsapp';
+  next.target = '_blank';
+  next.rel = 'noopener';
+  next.hidden = true;
+  next.textContent = 'Also send it on WhatsApp ↗';
+  status.after(next);
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    const field = (name) => form.elements[name].value.trim();
+    const details = `New quote request from the website\n\nName: ${field('name')}\nPhone: ${field('phone')}\nEmail: ${field('email')}\nCase: ${form.elements.caseType.selectedOptions[0].textContent}\nDetails: ${field('message').slice(0, 1200)}`;
+    next.hidden = true;
     submit.disabled = true;
     status.hidden = false;
     status.dataset.state = '';
@@ -53,7 +64,11 @@ if (form) {
       const result = await response.json();
       status.textContent = result.message;
       status.dataset.state = response.ok ? 'success' : 'error';
-      if (response.ok) form.reset();
+      if (response.ok) {
+        next.href = 'https://wa.me/918087909448?text=' + encodeURIComponent(details);
+        next.hidden = false;
+        form.reset();
+      }
     } catch {
       status.textContent = 'We couldn’t confirm that your request was received. Please try again or contact us on WhatsApp.';
       status.dataset.state = 'error';
