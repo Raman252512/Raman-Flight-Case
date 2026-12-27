@@ -1,5 +1,7 @@
 # Raman Flight Case
 
+**Website: [ramanflightcase.in](https://ramanflightcase.in/)**. Custom flight cases in Mumbai, Vasai and Virar.
+
 A responsive website for custom flight cases, with a product gallery, a contact and quote page, direct WhatsApp links, and a private quote inbox. The site uses Node.js 22 or newer and has no runtime package dependencies.
 
 ## Run locally
@@ -44,7 +46,7 @@ Locally, files and metadata stay in the private `.data/media` folder (or alongsi
 
 ### AI and social contact menu
 
-The animated arrow opens WhatsApp, Instagram, and Facebook options. Social profiles currently link to `/social-coming-soon` until business profiles exist. Animations respect reduced-motion preferences. Without JavaScript, the original WhatsApp link still works.
+The animated arrow opens WhatsApp, Instagram, and Facebook options. Instagram opens [@ramanflightcase](https://www.instagram.com/ramanflightcase/). Facebook links to `/social-coming-soon` until that page exists. Animations respect reduced-motion preferences. Without JavaScript, the original WhatsApp link still works.
 
 WhatsApp opens an AI chat first. The server-side `/api/chat` endpoint uses Cloudflare Workers AI through binding `AI` and never exposes an API key. Messages are not saved in the quote inbox. Replies cannot confirm prices or delivery promises; the visitor chooses **Continue on WhatsApp** to open their questions as a draft message. Rate limits cap usage at 20 requests per IP per 15 minutes and 40 requests globally per UTC day. Local `npm start` displays a clear unavailable message because Node has no Workers AI binding; production must have that binding authorized. The endpoint fails safely if AI is unavailable and still offers human WhatsApp help. Validate an actual production AI reply after deployment; mocked integration tests do not prove provider availability.
 

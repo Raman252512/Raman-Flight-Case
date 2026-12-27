@@ -80,6 +80,12 @@ const files = new Map([
   ['/how-to-measure-for-a-flight-case', ['how-to-measure-for-a-flight-case.html', 'text/html; charset=utf-8']],
   ['/guide.js', ['guide.js', 'text/javascript; charset=utf-8']],
   ['/admin.js', ['admin.js', 'text/javascript; charset=utf-8']],
+  ['/led-wall-panel-flight-cases', ['led-wall-panel-flight-cases.html', 'text/html; charset=utf-8']],
+  ['/printer-flight-cases', ['printer-flight-cases.html', 'text/html; charset=utf-8']],
+  ['/drum-tabla-flight-cases', ['drum-tabla-flight-cases.html', 'text/html; charset=utf-8']],
+  ['/flight-case-mahiti-marathi', ['flight-case-mahiti-marathi.html', 'text/html; charset=utf-8']],
+  // Public key file that lets Bing and other IndexNow search engines accept our page updates.
+  ['/fff1b26e5d735c474a5f3428b963d4ce.txt', ['fff1b26e5d735c474a5f3428b963d4ce.txt', 'text/plain; charset=utf-8']],
   ['/robots.txt', ['robots.txt', 'text/plain; charset=utf-8']],
   ['/sitemap.xml', ['sitemap.xml', 'application/xml; charset=utf-8']],
   ['/styles.css', ['styles.css', 'text/css; charset=utf-8']],
