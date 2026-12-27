@@ -1,4 +1,5 @@
 // Small dependency-free WebGL model of a flight case, used by the designer and the home page.
+export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 const METAL = rgb('#c4c9ce'), CORNER = rgb('#dfe3e6'), FOAM = rgb('#4a4c50'), DARK = rgb('#2a2b2d'), RUBBER = rgb('#202124'), HOT = rgb('#ffb21f');
 const VS = `attribute vec3 p;attribute vec3 n;attribute vec4 c;uniform mat4 m;uniform mat3 r;varying vec3 vn;varying vec4 vc;void main(){gl_Position=m*vec4(p,1.);vn=r*n;vc=c;}`;
@@ -55,6 +56,7 @@ function geometry(o) {
     }
   }
   for (const s of [-1, 1]) { const x = s * X * .28; box(x, B - .17, Z / 2 + .02, .15, .16, .05, CORNER, 'latch', 1, false); box(x, B + .01, Z / 2 + .02, .15, .1, .05, CORNER, 'latch', 1, true); box(x, B - .1, Z / 2 + .055, .06, .1, .04, METAL, 'latch', 1, false); }
+  for (const s of [-1, 1]) { box(s * X * .28, B - .13, -Z / 2 - .02, .2, .13, .04, CORNER, 'latch', 1, false); box(s * X * .28, B + .01, -Z / 2 - .02, .2, .1, .04, CORNER, 'latch', 1, true); }
   const hy = B * .42;
   for (const s of [-1, 1]) box(s * .17, hy, Z / 2 + .05, .06, .08, .1, METAL, 'handle', 1, false);
   box(0, hy + .01, Z / 2 + .11, .4, .065, .055, DARK, 'handle', .3, false);
@@ -86,10 +88,16 @@ export function createCase(canvas, initial = {}) {
   const uM = gl.getUniformLocation(pr, 'm'), uR = gl.getUniformLocation(pr, 'r');
   const target = { length: 70, width: 45, height: 40, open: 1, yaw: -.6, pitch: .42, wheels: true, interior: 'dividers', color: '#26282b', highlight: '', ...initial };
   const now = { ...target };
-  let frame = 0;
-  function draw() {
+  let frame = 0, last = 0, velocity = 0, spin = 0, held = false, visible = true, shape = '', g;
+  function draw(time) {
     frame = 0;
+    const dt = Math.min(.05, last ? (time - last) / 1000 : 0);
     let moving = false;
+    // The slow turn and the glide after a swipe move both values, so they stay smooth.
+    const push = held ? 0 : (spin + velocity) * dt;
+    if (push) { target.yaw += push; now.yaw += push; }
+    velocity *= Math.exp(-3.2 * dt); if (Math.abs(velocity) < .03) velocity = 0;
+    if (!held && (spin || velocity)) moving = true;
     for (const k of ['length', 'width', 'height', 'open', 'yaw', 'pitch']) {
       const d = target[k] - now[k];
       if (Math.abs(d) > .002) { now[k] += d * .16; moving = true; } else now[k] = target[k];
@@ -99,20 +107,48 @@ export function createCase(canvas, initial = {}) {
     if (!w || !h) return;
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const g = geometry(now), asp = w / h, F = 3.4, D = g.reach * F * 1.02 * Math.max(1, 1 / asp) + g.reach * .3;
+    const key = [now.length, now.width, now.height, now.open, now.wheels, now.interior, now.color, now.highlight].join();
+    if (key !== shape) { shape = key; g = geometry(now); gl.bufferData(gl.ARRAY_BUFFER, g.data, gl.DYNAMIC_DRAW); }
+    const asp = w / h, F = 3.4, D = g.reach * F * 1.02 * Math.max(1, 1 / asp) * (1 + .16 * now.open) + g.reach * .3;
     const cy = Math.cos(now.yaw), sy = Math.sin(now.yaw), cp = Math.cos(now.pitch), sp = Math.sin(now.pitch);
     const r = [cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy];
     const ty = -(g.mid + g.rise * now.open), n = .6, z = 40, a = (z + n) / (n - z), b = 2 * z * n / (n - z);
     const T = [0, r[4] * ty, r[5] * ty - D];
     gl.uniformMatrix4fv(uM, false, [F / asp * r[0], F * r[1], a * r[2], -r[2], F / asp * r[3], F * r[4], a * r[5], -r[5], F / asp * r[6], F * r[7], a * r[8], -r[8], 0, F * T[1], a * T[2] + b, -T[2]]);
     gl.uniformMatrix3fv(uR, false, r);
-    gl.bufferData(gl.ARRAY_BUFFER, g.data, gl.DYNAMIC_DRAW); gl.drawArrays(gl.TRIANGLES, 0, g.data.length / 10);
+    gl.drawArrays(gl.TRIANGLES, 0, g.data.length / 10);
+    last = moving ? time : 0;
     if (moving) queue();
   }
-  const queue = () => { if (!frame) frame = requestAnimationFrame(draw); };
+  const queue = () => { if (!frame && visible) frame = requestAnimationFrame(draw); };
   new ResizeObserver(queue).observe(canvas);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) queue(); }).observe(canvas);
   canvas.addEventListener('webglcontextlost', () => canvas.closest('[data-stage]')?.classList.add('no-3d'));
   queue();
-  return { state: target, set(values, instant) { Object.assign(target, values); if (instant) Object.assign(now, values); queue(); } };
+  // Drag or swipe sideways to turn the case all the way round. One swipe across the picture is a full turn.
+  function drag(onStart) {
+    let from = null, at = 0;
+    canvas.addEventListener('pointerdown', (e) => {
+      if (from || e.button) return;
+      from = [e.clientX, e.clientY, e.pointerId]; at = e.timeStamp; held = true; velocity = 0; spin = 0; now.yaw = target.yaw;
+      try { canvas.setPointerCapture(e.pointerId); } catch {}
+      onStart?.();
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!from || e.pointerId !== from[2]) return;
+      const step = (e.clientX - from[0]) * 6.2832 / Math.max(260, Math.min(620, canvas.clientWidth));
+      target.yaw += step; now.yaw += step;
+      if (e.pointerType === 'mouse') target.pitch = Math.max(-.1, Math.min(1.25, target.pitch + (e.clientY - from[1]) * .006));
+      velocity = velocity * .4 + .6 * step / Math.max(.008, (e.timeStamp - at) / 1000);
+      from[0] = e.clientX; from[1] = e.clientY; at = e.timeStamp; queue();
+    });
+    const end = (e) => {
+      if (!from || e.pointerId !== from[2]) return;
+      from = null; held = false;
+      velocity = calm || e.type === 'pointercancel' || e.timeStamp - at > 90 ? 0 : Math.max(-7, Math.min(7, velocity));
+      queue();
+    };
+    for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, end);
+  }
+  return { state: target, drag, spin(speed) { spin = speed; velocity = 0; queue(); }, set(values, instant) { Object.assign(target, values); if (instant) Object.assign(now, values); queue(); } };
 }
-export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;

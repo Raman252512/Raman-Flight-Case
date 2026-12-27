@@ -376,3 +376,30 @@ input.login-id { min-height:3.35rem; margin:.3rem 0 1rem }
 .making figcaption { margin-top:.7rem; color:#535553; font-size:.9rem }
 .contact-page { padding-bottom:0 }
 #delivery { margin-top:clamp(3rem,7vw,6rem) }
+/* Website offer. */
+.offer-strip { margin:0; background:#a3261b; color:#fff; text-align:center; font-size:.92rem }
+.offer-strip a { display:block; padding:.6rem 1rem; color:#fff }
+.offer-strip a:hover { text-decoration:underline; text-underline-offset:.25rem }
+.offer { background:var(--accent); color:#151617 }
+.offer-row { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:1.25rem clamp(1.25rem,4vw,3rem); padding-block:clamp(1.5rem,3vw,2.25rem) }
+.offer-number { display:flex; align-items:center; gap:.35rem; margin:0; font-size:clamp(4.5rem,9vw,7rem); line-height:.85; font-weight:850; letter-spacing:-.06em }
+.offer-number span { font-size:.32em; line-height:1; letter-spacing:0 }
+.offer h2 { font-size:clamp(1.5rem,2.8vw,2.2rem) }
+.offer h2+p { margin:.5rem 0 0; max-width:52ch }
+@media (max-width:56rem) { .offer-row { grid-template-columns:auto 1fr } .offer .button { grid-column:1/-1; justify-content:center } }
+/* Turning the 3D case. */
+.designer-stage { position:relative }
+.story-stage canvas { cursor:grab; touch-action:pan-y }
+.story-stage canvas:active { cursor:grabbing }
+.turn-hint { position:absolute; left:50%; bottom:.9rem; transform:translateX(-50%); margin:0; padding:.45rem .9rem; border-radius:2rem; background:#151617d9; color:#fff; font-size:.85rem; font-weight:650; white-space:nowrap; pointer-events:none; transition:opacity .4s }
+.turn-hint.used { opacity:0 }
+.stage-controls { flex-wrap:wrap }
+/* Chat language. */
+.chat-header>div { flex:1; min-width:0 }
+.chat-language { flex:none; min-height:2.75rem; padding:.3rem .7rem; border:1px solid #ffffff60; border-radius:2rem; background:transparent; color:#fff; font-size:.75rem }
+.chat-start { display:grid; gap:.6rem; padding:1.25rem 1rem 1.5rem }
+.chat-start p { margin:0 0 .4rem; font-weight:650; text-align:center }
+.chat-start button { min-height:3.25rem; border:1px solid #9aa9a0; border-radius:.5rem; background:#fff; color:#174b38; font-size:1.1rem; font-weight:700 }
+.chat-start button:hover { background:#e6f2ea }
+.chat-start[hidden],.chat-body[hidden] { display:none }
+@media (max-width:30rem) { .stage-controls { flex-wrap:nowrap; gap:.4rem } .stage-controls button { padding-inline:.8rem; white-space:nowrap } }

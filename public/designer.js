@@ -21,7 +21,7 @@ function update() {
     `Equipment size (L x W x H): ${length} x ${width} x ${height} cm`,
     text('weight') && `Weight: ${text('weight')} kg`,
     'Colour: ' + label('color'), 'Interior: ' + label('interior'), 'Wheels: ' + (wheels ? 'Yes' : 'No'), 'Quantity: ' + qty,
-    text('city') && 'Delivery city: ' + text('city'), 'Please share the price.'
+    text('city') && 'Delivery city: ' + text('city'), 'Please share the price with the 20% website offer.'
   ].filter(Boolean).join('\n'));
 }
 form.addEventListener('input', update);
@@ -37,17 +37,16 @@ update();
 if (!model) stage.classList.add('no-3d');
 else {
   const lid = document.querySelector('#toggle-lid');
-  const setLid = (open) => { model.set({ open: open ? 1 : 0 }, calm); lid.textContent = open ? 'Close the case' : 'Open the case'; };
+  const setLid = (open) => { model.set({ open: open ? 1 : 0 }, calm); lid.textContent = open ? 'Close case' : 'Open case'; };
   lid.addEventListener('click', () => setLid(model.state.open < .5));
   setTimeout(() => setLid(true), calm ? 0 : 700);
-  let last = null;
-  canvas.addEventListener('pointerdown', (e) => { last = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener('pointermove', (e) => {
-    if (!last) return;
-    model.set({ yaw: model.state.yaw + (e.clientX - last[0]) * .01, pitch: Math.max(.02, Math.min(1.2, model.state.pitch + (e.clientY - last[1]) * .006)) });
-    last = [e.clientX, e.clientY];
-  });
-  for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, () => { last = null; });
-  document.querySelector('#turn-left').addEventListener('click', () => model.set({ yaw: model.state.yaw - .6 }, calm));
-  document.querySelector('#turn-right').addEventListener('click', () => model.set({ yaw: model.state.yaw + .6 }, calm));
+  const auto = document.querySelector('#auto-turn'), hint = document.querySelector('.turn-hint');
+  const setTurn = (on) => { model.spin(on ? .75 : 0); auto.setAttribute('aria-pressed', String(on)); auto.textContent = on ? 'Stop' : 'Turn 360°'; };
+  hint.hidden = false;
+  model.drag(() => { setTurn(false); hint.classList.add('used'); });
+  auto.addEventListener('click', () => setTurn(auto.getAttribute('aria-pressed') !== 'true'));
+  const step = (by) => { setTurn(false); model.set({ yaw: model.state.yaw + by }, calm); };
+  document.querySelector('#turn-left').addEventListener('click', () => step(-.785));
+  document.querySelector('#turn-right').addEventListener('click', () => step(.785));
+  if (!calm) setTurn(true);
 }

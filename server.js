@@ -230,7 +230,7 @@ async function route(req, res) {
     throttle('chat:' + ip, 20, 15 * 60_000);
     const values = await formData(req);
     let messages; try { messages = JSON.parse(values.get('messages')); } catch { throw error(400, 'Invalid conversation.'); }
-    (await features).chatMessages(messages);
+    (await features).chatMessages(messages, values.get('lang'));
     return json(res, 503, {message:'AI local preview mein connected nahi hai. Cloudflare production par AI binding enable karein, ya Continue on WhatsApp se team se baat karein.'});
   }
   if (get && path === '/api/media') return json(res, 200, {items:(await mediaItems()).filter(item => item.published)});

@@ -102,40 +102,64 @@ if (whatsappLauncher) {
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && !links.hidden) { setSocial(false); toggle.focus(); } });
   const panel = document.createElement('dialog');
   panel.className = 'case-chat'; panel.setAttribute('aria-labelledby','case-chat-title');
-  panel.innerHTML = `<header class="chat-header"><div><strong id="case-chat-title">Raman AI assistant</strong><small>Case advice · Human help on WhatsApp</small></div><button type="button" class="chat-close" aria-label="Close chat">×</button></header><div class="chat-messages" role="log" aria-live="polite" aria-relevant="additions"></div><div class="chat-options"><button type="button" data-question="Price">Price</button><button type="button" data-question="Custom case">Custom case</button><button type="button" data-question="Delivery">Delivery</button></div><form class="chat-compose"><label class="chat-label" for="chat-input">Your question or case requirements</label><div><input id="chat-input" maxlength="600" autocomplete="off" placeholder="Kis equipment ke liye case chahiye?" required><button type="submit">Send</button></div></form><a class="chat-whatsapp" href="https://wa.me/918087909448">Continue on WhatsApp ↗</a><p class="chat-note">AI messages are processed by Cloudflare. Don’t share sensitive information. Continue opens your questions in WhatsApp; you choose when to send.</p>`;
+  panel.innerHTML = `<header class="chat-header"><div><strong id="case-chat-title">Raman AI assistant</strong><small>Case advice · Human help on WhatsApp</small></div><button type="button" class="chat-language" hidden>भाषा / Language</button><button type="button" class="chat-close" aria-label="Close chat">×</button></header><div class="chat-start"><p>भाषा चुनें · Choose your language · भाषा निवडा</p><button type="button" lang="hi" data-lang="hi">हिंदी</button><button type="button" lang="en" data-lang="en">English</button><button type="button" lang="mr" data-lang="mr">मराठी</button></div><div class="chat-body" hidden><div class="chat-messages" role="log" aria-live="polite" aria-relevant="additions"></div><div class="chat-options"><button type="button"></button><button type="button"></button><button type="button"></button></div><form class="chat-compose"><label class="chat-label" for="chat-input">Your question or case requirements</label><div><input id="chat-input" maxlength="600" autocomplete="off" required><button type="submit">Send</button></div></form><a class="chat-whatsapp" href="https://wa.me/918087909448">Continue on WhatsApp ↗</a><p class="chat-note"></p></div>`;
   document.body.append(panel);
   const log = panel.querySelector('.chat-messages'), input = panel.querySelector('input'), transfer = panel.querySelector('.chat-whatsapp');
   const history = [], conversation = []; let busy = false;
   function say(message, from = 'assistant') {
     const bubble = document.createElement('p'); bubble.className = `chat-bubble ${from}`; bubble.textContent = message; log.append(bubble); log.scrollTop = log.scrollHeight; return bubble;
   }
-  say('Namaste! Apko kis equipment ke liye flight case chahiye? Apna sawal poochhein; phir WhatsApp par hamari team se baat kar sakte hain.');
+  const languages = {
+    hi: { hello: 'नमस्ते! आपको किस सामान के लिए फ्लाइट केस चाहिए? अभी वेबसाइट से ऑर्डर पर 20% छूट है।', label: 'अपना सवाल या केस की ज़रूरत लिखें', hint: 'जैसे: मिक्सर के लिए केस चाहिए', send: 'भेजें', options: ['कीमत', 'कस्टम केस', 'डिलीवरी'], more: 'WhatsApp पर बात करें ↗', wait: 'लिख रहा हूँ…', limit: 'अभी बहुत सारे मैसेज आ चुके हैं। कृपया WhatsApp पर हमसे बात करें।', fail: 'अभी जवाब नहीं मिल पाया। थोड़ी देर बाद कोशिश करें या WhatsApp पर बात करें।', note: 'जवाब AI देता है और Cloudflare पर प्रोसेस होता है। निजी जानकारी न लिखें। WhatsApp पर मैसेज आपके भेजने पर ही जाएगा।', start: 'नमस्ते Raman Flight Case! मेरी ज़रूरत / सवाल:' },
+    en: { hello: 'Hello! What equipment do you need a flight case for? Orders from the website get 20% off now.', label: 'Your question or case requirements', hint: 'Example: I need a case for a mixer', send: 'Send', options: ['Price', 'Custom case', 'Delivery'], more: 'Continue on WhatsApp ↗', wait: 'Typing…', limit: 'There have been a lot of messages. Please talk to us on WhatsApp.', fail: 'I could not reply just now. Try again in a little while, or talk to us on WhatsApp.', note: 'Replies are written by AI and processed by Cloudflare. Don’t share private information. Your WhatsApp message goes only when you press send.', start: 'Hello Raman Flight Case! My requirements / questions:' },
+    mr: { hello: 'नमस्कार! तुम्हाला कोणत्या सामानासाठी फ्लाइट केस हवी आहे? सध्या वेबसाइटवरून ऑर्डर केल्यास 20% सूट आहे.', label: 'तुमचा प्रश्न किंवा केसची गरज लिहा', hint: 'उदा. मिक्सरसाठी केस हवी आहे', send: 'पाठवा', options: ['किंमत', 'कस्टम केस', 'डिलिव्हरी'], more: 'WhatsApp वर बोला ↗', wait: 'लिहित आहे…', limit: 'सध्या खूप मेसेज आले आहेत. कृपया WhatsApp वर आमच्याशी बोला.', fail: 'आत्ता उत्तर देता आले नाही. थोड्या वेळाने प्रयत्न करा किंवा WhatsApp वर बोला.', note: 'उत्तरे AI देते आणि ती Cloudflare वर प्रोसेस होतात. खाजगी माहिती लिहू नका. तुम्ही पाठवल्यावरच WhatsApp मेसेज जाईल.', start: 'नमस्कार Raman Flight Case! माझी गरज / प्रश्न:' }
+  };
+  const start = panel.querySelector('.chat-start'), body = panel.querySelector('.chat-body'), change = panel.querySelector('.chat-language');
+  let lang = '', t;
+  function choose(code) {
+    if (busy) return;
+    const fresh = lang !== code;
+    lang = code; t = languages[code];
+    try { sessionStorage.setItem('chat-language', code); } catch {}
+    body.lang = code; start.hidden = true; body.hidden = false; change.hidden = false;
+    panel.querySelector('.chat-label').textContent = t.label; input.placeholder = t.hint;
+    panel.querySelector('.chat-compose button').textContent = t.send;
+    panel.querySelectorAll('.chat-options button').forEach((button, i) => { button.textContent = t.options[i]; });
+    transfer.textContent = t.more; panel.querySelector('.chat-note').textContent = t.note;
+    if (fresh) { log.replaceChildren(); history.length = conversation.length = 0; transfer.href = 'https://wa.me/918087909448'; say(t.hello); }
+    if (panel.open) input.focus();
+  }
+  start.addEventListener('click', (event) => { const button = event.target.closest('[data-lang]'); if (button) choose(button.dataset.lang); });
+  change.addEventListener('click', () => { if (busy) return; start.hidden = false; body.hidden = true; change.hidden = true; start.querySelector('button').focus(); });
   async function reply(value) {
     const message = value.trim().slice(0,600); if (!message || busy) return;
     busy = true; say(message,'visitor'); history.push(message); if (history.length > 8) history.shift();
-    transfer.href = 'https://wa.me/918087909448?text=' + encodeURIComponent('Namaste Raman Flight Case! Meri requirements / questions:\n\n' + history.map((item,index) => `${index+1}. ${item}`).join('\n'));
+    transfer.href = 'https://wa.me/918087909448?text=' + encodeURIComponent(t.start + '\n\n' + history.map((item,index) => `${index+1}. ${item}`).join('\n'));
     conversation.push({role:'user',content:message});
     panel.querySelectorAll('form button,.chat-options button').forEach(b => b.disabled = true);
-    const pending = say('Soch raha hoon…');
+    const pending = say(t.wait);
     try {
-      const response = await fetch('/api/chat',{method:'POST',headers:{Accept:'application/json'},body:new URLSearchParams({messages:JSON.stringify(conversation.slice(-11))}),signal:AbortSignal.timeout(25000)});
+      const response = await fetch('/api/chat',{method:'POST',headers:{Accept:'application/json'},body:new URLSearchParams({lang,messages:JSON.stringify(conversation.slice(-11))}),signal:AbortSignal.timeout(25000)});
       const result = await response.json();
-      const answer = typeof result.message === 'string' ? result.message.slice(0,1200) : 'AI unavailable. Please continue on WhatsApp.';
+      const answer = response.ok && typeof result.message === 'string' ? result.message.slice(0,1200) : response.status === 429 ? t.limit : t.fail;
       pending.textContent = answer;
       if (response.ok) conversation.push({role:'assistant',content:answer});
       else conversation.pop();
     } catch {
-      pending.textContent = 'AI se connection nahi ho saka. Continue on WhatsApp se hamari team se baat karein.';
+      pending.textContent = t.fail;
       conversation.pop();
     } finally {
       busy = false; panel.querySelectorAll('form button,.chat-options button').forEach(b => b.disabled = false); log.scrollTop = log.scrollHeight;
     }
   }
-  whatsappLauncher.addEventListener('click', event => { event.preventDefault(); setSocial(false); panel.showModal(); input.focus(); });
+  whatsappLauncher.addEventListener('click', event => { event.preventDefault(); setSocial(false); panel.showModal();
+    let saved = ''; try { saved = sessionStorage.getItem('chat-language'); } catch {}
+    if (!lang && Object.hasOwn(languages, saved ?? '')) choose(saved); else if (lang) input.focus();
+  });
   panel.querySelector('.chat-close').addEventListener('click', () => panel.close());
   panel.addEventListener('click', event => { if (event.target === panel) panel.close(); });
   panel.querySelector('form').addEventListener('submit', event => { event.preventDefault(); const value = input.value; input.value = ''; reply(value); });
-  panel.querySelectorAll('[data-question]').forEach(button => button.addEventListener('click', () => reply(button.dataset.question)));
+  panel.querySelectorAll('.chat-options button').forEach(button => button.addEventListener('click', () => reply(button.textContent)));
 }
 // New media is published only through the authenticated admin dashboard.
 const gallery = document.querySelector('.gallery');

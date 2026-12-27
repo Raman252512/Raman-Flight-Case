@@ -254,8 +254,8 @@ ${header}<main id="main" class="designer-page">
     <div class="designer-head"><h1>Design your flight case</h1><p>Enter your equipment size and see the case change. Then send it to us on WhatsApp for a price.</p></div>
     <div class="designer-grid">
       <div class="designer-view">
-        <div class="designer-stage" data-stage><canvas role="img" aria-label="3D preview of your flight case. Drag to turn it."></canvas><p class="stage-fallback">The 3D preview is not available on this device. You can still fill in the details and send them.</p></div>
-        <div class="stage-controls"><button type="button" id="turn-left" aria-label="Turn left">←</button><button type="button" id="toggle-lid">Open the case</button><button type="button" id="turn-right" aria-label="Turn right">→</button></div>
+        <div class="designer-stage" data-stage><canvas role="img" aria-label="3D preview of your flight case. Swipe or drag sideways to turn it all the way round."></canvas><p class="turn-hint" hidden><span aria-hidden="true">↔</span> Swipe to turn 360°</p><p class="stage-fallback">The 3D preview is not available on this device. You can still fill in the details and send them.</p></div>
+        <div class="stage-controls"><button type="button" id="turn-left" aria-label="Turn left">←</button><button type="button" id="auto-turn" aria-pressed="false">Turn 360°</button><button type="button" id="toggle-lid">Open case</button><button type="button" id="turn-right" aria-label="Turn right">→</button></div>
         <p class="stage-note">This is an illustration. Final size, colour and hardware are confirmed with you before the build.</p>
       </div>
       <form id="designer" class="designer-form">

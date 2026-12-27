@@ -107,7 +107,7 @@ export async function handle(request, env) {
     if (path === '/api/chat') {
       if (method !== 'POST') return json({message:'Use POST.'},405);
       const values = await form(request);
-      let messages; try { messages = chatMessages(JSON.parse(values.get('messages'))); } catch (err) { throw error(400,'Invalid conversation.'); }
+      let messages; try { messages = chatMessages(JSON.parse(values.get('messages')), values.get('lang')); } catch (err) { throw error(400,'Invalid conversation.'); }
       if (!env.AI || !db) return json({message:'AI abhi available nahi hai. Continue on WhatsApp se hamari team se baat karein.'},503);
       await limit(db,request,'chat',20);
       const day = new Date().toISOString().slice(0,10);
