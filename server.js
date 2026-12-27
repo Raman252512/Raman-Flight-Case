@@ -78,6 +78,7 @@ const files = new Map([
   ['/cable-trunk-cases', ['cable-trunk-cases.html', 'text/html; charset=utf-8']],
   ['/speaker-flight-cases', ['speaker-flight-cases.html', 'text/html; charset=utf-8']],
   ['/how-to-measure-for-a-flight-case', ['how-to-measure-for-a-flight-case.html', 'text/html; charset=utf-8']],
+  ['/guide.js', ['guide.js', 'text/javascript; charset=utf-8']],
   ['/admin.js', ['admin.js', 'text/javascript; charset=utf-8']],
   ['/robots.txt', ['robots.txt', 'text/plain; charset=utf-8']],
   ['/sitemap.xml', ['sitemap.xml', 'application/xml; charset=utf-8']],

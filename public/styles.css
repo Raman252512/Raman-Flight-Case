@@ -415,3 +415,36 @@ input.login-id { min-height:3.35rem; margin:.3rem 0 1rem }
 .hero-price .hero-amount { margin:.35rem 0 .45rem; color:var(--accent); font-size:clamp(2.1rem,9cqi,3.4rem); line-height:1; font-weight:850; letter-spacing:-.04em; white-space:nowrap }
 .hero-amount span { color:#f7f5ef; font-size:.42em; font-weight:650; letter-spacing:0; vertical-align:.25em }
 .hero-price .hero-terms { color:var(--muted); font-size:.85rem }
+/* Case guide. */
+.guide { background:#fff; color:var(--ink); color-scheme:light }
+.guide-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:1.25rem 2rem }
+.guide-lead { margin:.7rem 0 0; color:#535553; font-size:1.1rem }
+.guide-languages { display:flex; border:1px solid #151617; border-radius:.4rem; overflow:hidden }
+.guide-languages[hidden] { display:none }
+.guide-languages button { min-height:2.9rem; padding:.4rem 1.1rem; border:0; background:#fff; color:#151617; font-weight:700 }
+.guide-languages button+button { border-left:1px solid #151617 }
+.guide-languages button[aria-pressed=true] { background:#151617; color:#fff }
+.guide-picks { display:flex; flex-wrap:wrap; gap:.6rem; margin:2rem 0 1.25rem }
+.guide-picks button { min-height:2.9rem; padding:.45rem 1.05rem; border:1px solid #aaa89f; border-radius:.4rem; background:#fff; color:#151617; font-weight:650 }
+.guide-picks button:hover { border-color:#151617 }
+.guide-picks button[aria-pressed=true] { background:var(--accent); border-color:#151617 }
+.guide-card { padding:clamp(1.25rem,3vw,2rem); border-radius:.5rem; background:var(--paper) }
+.guide-card h3 { font-size:clamp(1.5rem,2.6vw,2rem) }
+.guide-card dl { display:grid; grid-template-columns:repeat(3,1fr); gap:1.25rem clamp(1.25rem,3vw,2.5rem); margin:1.25rem 0 1.6rem }
+.guide-card dt { font-weight:750; color:#6b4300 }
+.guide-card dd { margin:.35rem 0 0 }
+.guide-actions { display:flex; flex-wrap:wrap; align-items:center; gap:1rem 1.75rem }
+.order-grid { display:grid; grid-template-columns:1.35fr 1fr; gap:clamp(2rem,5vw,4.5rem); margin-top:clamp(2.5rem,5vw,4.5rem) }
+.order-title,.measure-title { font-size:clamp(1.4rem,2.4vw,1.9rem) }
+.order-steps { list-style:none; counter-reset:order; margin:1.4rem 0 0; padding:0; display:grid; gap:1.35rem }
+.order-steps li { counter-increment:order; position:relative; padding-left:3.6rem; min-height:2.6rem }
+.order-steps li::before { content:counter(order); position:absolute; left:0; top:0; width:2.5rem; height:2.5rem; display:grid; place-items:center; border-radius:50%; background:#151617; color:var(--accent); font-weight:800 }
+.order-steps h4 { margin:0; font-size:1.12rem }
+.order-steps p { margin:.25rem 0 0; color:#535553 }
+.measure svg { display:block; width:100%; max-width:24rem; height:auto; margin:1.2rem 0 1rem }
+.measure-sides { margin:0; padding:0; list-style:none; display:grid; gap:.4rem; font-weight:650 }
+.measure-tip { margin:.9rem 0 0; color:#535553 }
+@media (max-width:48rem) { .guide-card dl,.order-grid { grid-template-columns:minmax(0,1fr) } .guide-languages { width:100% } .guide-languages button { flex:1; padding-inline:.4rem } .guide-actions .button { width:100%; justify-content:center } }
+.guide h2 { font-size:clamp(2rem,4.2vw,3.3rem) }
+.guide .order-title,.guide .measure-title { font-size:clamp(1.55rem,2.5vw,2.1rem) }
+.guide:lang(mr) :is(h2,h3,h4),.guide:lang(hi) :is(h2,h3,h4) { letter-spacing:0; line-height:1.3 }
