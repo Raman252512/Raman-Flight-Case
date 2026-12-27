@@ -403,3 +403,9 @@ input.login-id { min-height:3.35rem; margin:.3rem 0 1rem }
 .chat-start button:hover { background:#e6f2ea }
 .chat-start[hidden],.chat-body[hidden] { display:none }
 @media (max-width:30rem) { .stage-controls { flex-wrap:nowrap; gap:.4rem } .stage-controls button { padding-inline:.8rem; white-space:nowrap } }
+.chat-bubble { white-space:pre-line }
+.chat-options { padding-top:.25rem }
+.chat-options button { font-size:.92rem; padding-inline:.95rem }
+.chat-options .quiet { background:transparent; border-color:transparent; text-decoration:underline; text-underline-offset:.2rem; padding-inline:.4rem; font-size:.85rem }
+.chat-whatsapp:not(.ready) { background:#fff; color:#166b40; border:1px solid #166b40 }
+.chat-whatsapp:not(.ready):hover { background:#e6f2ea }
