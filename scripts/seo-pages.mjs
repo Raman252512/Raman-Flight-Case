@@ -77,7 +77,7 @@ export const pages = [
 export const homeFaq = [
   ['Where is Raman Flight Case located?', 'We are based in Virar East, Palghar district, Maharashtra, close to Mumbai. Call or WhatsApp +91 80879 09448 before visiting.'],
   ['What is a flight case?', 'A flight case is a strong protective box for moving equipment. It usually has rigid panels, metal edges and corners, latches, and a padded interior that stops the equipment moving.'],
-  ['How much does a flight case cost?', 'It depends on the size, interior layout, hardware, wheels and quantity. Send your equipment’s measurements and we will share the price before manufacturing begins.'],
+  ['How much does a flight case cost?', 'Our custom flight cases start at ₹9,999. The final price depends on the size, interior layout, hardware, wheels and quantity. Send your equipment’s measurements and we will share the price before manufacturing begins.'],
   ['What should I send to get a quote?', 'Send the equipment name or model, length, width, height, weight, quantity, a few photos and your delivery city.'],
   ['Which equipment can you supply cases for?', 'Musical instruments, DJ and audio equipment, LED and LCD displays, industrial equipment and tools, plus custom and trolley cases for other equipment.']
 ];
@@ -167,7 +167,8 @@ export const guides = [
     desc: 'What decides a flight case price in India: size, panels, foam, hardware, wheels and quantity. See what to send for an accurate quote and how to save money.',
     h1: 'What decides the price of a flight case?',
     intro: 'Two cases that look alike can have very different prices. These are the things that change the cost, and the details that help you get an accurate quote the first time.',
-    parts: [
+    parts: [['What is the starting price?', ['Our custom flight cases start at ₹9,999. Larger cases, cut foam, rack rails and wheels cost more, so send your equipment size for the exact price.']],
+    
       ['Size', ['Size has the biggest effect. A larger case needs more panel, edging and foam, and often more handles and stronger hardware.', 'Measure the equipment, not the old case. Extra empty space costs money and lets the equipment move.']],
       ['Interior', ['An open interior is the simplest. Dividers take more work. Foam cut to the shape of one item takes the most, because every opening has to be measured.']],
       ['Hardware and wheels', ['Latches, handles, corners and wheels are chosen for the loaded weight. Heavy equipment needs stronger parts, and wheels with brakes cost more than a case without wheels.']],

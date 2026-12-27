@@ -409,3 +409,9 @@ input.login-id { min-height:3.35rem; margin:.3rem 0 1rem }
 .chat-options .quiet { background:transparent; border-color:transparent; text-decoration:underline; text-underline-offset:.2rem; padding-inline:.4rem; font-size:.85rem }
 .chat-whatsapp:not(.ready) { background:#fff; color:#166b40; border:1px solid #166b40 }
 .chat-whatsapp:not(.ready):hover { background:#e6f2ea }
+/* Starting price in the hero. */
+.hero-price { width:fit-content; max-width:100%; margin:0 0 1.8rem; padding:1rem 1.25rem; border:1px solid #6d5a30; border-radius:.45rem; background:#241f15 }
+.hero-price p { margin:0; font-size:1.05rem }
+.hero-price .hero-amount { margin:.35rem 0 .45rem; color:var(--accent); font-size:clamp(2.1rem,9cqi,3.4rem); line-height:1; font-weight:850; letter-spacing:-.04em; white-space:nowrap }
+.hero-amount span { color:#f7f5ef; font-size:.42em; font-weight:650; letter-spacing:0; vertical-align:.25em }
+.hero-price .hero-terms { color:var(--muted); font-size:.85rem }
